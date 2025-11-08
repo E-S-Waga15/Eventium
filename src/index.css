@@ -1,0 +1,456 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-size: 16px;
+    --font-family-primary: "Poppins", sans-serif;
+    --font-family-arabic: "Cairo", sans-serif;
+    
+    /* Eventium Color Scheme - Dark Green & Gold */
+    --eventium-primary: #1a4d2e; /* Dark Green */
+    --eventium-primary-light: #2d6a4f;
+    --eventium-primary-dark: #0f2818;
+    --eventium-accent: #d4af37; /* Gold */
+    --eventium-accent-light: #f4d03f;
+    --eventium-accent-dark: #b8941e;
+    
+    --background: #ffffff;
+    --foreground: #1a1a1a;
+    --card: #ffffff;
+    --card-foreground: #1a1a1a;
+    --popover: #ffffff;
+    --popover-foreground: #1a1a1a;
+    --primary: var(--eventium-primary);
+    --primary-foreground: #ffffff;
+    --secondary: #f5f5f5;
+    --secondary-foreground: var(--eventium-primary);
+    --muted: #f5f5f5;
+    --muted-foreground: #6b7280;
+    --accent: var(--eventium-accent);
+    --accent-foreground: var(--eventium-primary-dark);
+    --destructive: #ef4444;
+    --destructive-foreground: #ffffff;
+    --border: rgba(0, 0, 0, 0.1);
+    --input: rgba(0, 0, 0, 0.1);
+    --input-background: #f9fafb;
+    --switch-background: #d1d5db;
+    --font-weight-medium: 500;
+    --font-weight-normal: 400;
+    --ring: var(--eventium-primary);
+    --chart-1: var(--eventium-primary);
+    --chart-2: var(--eventium-accent);
+    --chart-3: #2d6a4f;
+    --chart-4: #f4d03f;
+    --chart-5: #0f2818;
+    --radius: 0.5rem;
+    --sidebar: #f9fafb;
+    --sidebar-foreground: #1a1a1a;
+    --sidebar-primary: var(--eventium-primary);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f5f5f5;
+    --sidebar-accent-foreground: #1a1a1a;
+    --sidebar-border: rgba(0, 0, 0, 0.1);
+    --sidebar-ring: var(--eventium-primary);
+    
+    /* Color aliases for Tailwind compatibility */
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-input-background: var(--input-background);
+    --color-switch-background: var(--switch-background);
+    --color-ring: var(--ring);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+    
+    /* Radius variants */
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+  }
+
+  .dark {
+    --background: #0f0f0f;
+    --foreground: #f5f5f5;
+    --card: #1a1a1a;
+    --card-foreground: #f5f5f5;
+    --popover: #1a1a1a;
+    --popover-foreground: #f5f5f5;
+    --primary: var(--eventium-primary-light);
+    --primary-foreground: #ffffff;
+    --secondary: #262626;
+    --secondary-foreground: #f5f5f5;
+    --muted: #262626;
+    --muted-foreground: #9ca3af;
+    --accent: var(--eventium-accent);
+    --accent-foreground: #1a1a1a;
+    --destructive: #dc2626;
+    --destructive-foreground: #ffffff;
+    --border: rgba(255, 255, 255, 0.1);
+    --input: rgba(255, 255, 255, 0.2);
+    --ring: var(--eventium-accent);
+    --sidebar: #1a1a1a;
+    --sidebar-foreground: #f5f5f5;
+    --sidebar-primary: var(--eventium-accent);
+    --sidebar-primary-foreground: #1a1a1a;
+    --sidebar-accent: #262626;
+    --sidebar-accent-foreground: #f5f5f5;
+    --sidebar-border: rgba(255, 255, 255, 0.1);
+    --sidebar-ring: var(--eventium-accent);
+  }
+
+  * {
+    @apply border-border;
+  }
+  
+  @supports (color: color-mix(in oklab, red 50%, transparent)) {
+    * {
+      outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+    }
+  }
+
+  @supports not (color: color-mix(in oklab, red 50%, transparent)) {
+    * {
+      outline-color: rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-family-arabic);
+  }
+
+  /**
+   * Base typography. This is not applied to elements which have an ancestor with a Tailwind text class.
+   */
+  :where(:not(:has([class*=" text-"]), :not(:has([class^="text-"])))) {
+    h1 {
+      font-size: 1.5rem;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+    h2 {
+      font-size: 1.25rem;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+    h3 {
+      font-size: 1.125rem;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+    h4 {
+      font-size: 1rem;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+    p {
+      font-size: 1rem;
+    font-weight: var(--font-weight-normal);
+    line-height: 1.5;
+  }
+
+    label {
+      font-size: 1rem;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+  }
+
+    button {
+      font-size: 1rem;
+      font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+    }
+
+    input {
+      font-size: 1rem;
+      font-weight: var(--font-weight-normal);
+      line-height: 1.5;
+    }
+  }
+
+  /* Input and form elements styling - only apply if no border class is set */
+  input[type="text"]:not([class*="border-"]),
+  input[type="email"]:not([class*="border-"]),
+  input[type="password"]:not([class*="border-"]),
+  input[type="search"]:not([class*="border-"]),
+  input[type="tel"]:not([class*="border-"]),
+  input[type="url"]:not([class*="border-"]),
+  input[type="number"]:not([class*="border-"]),
+  textarea:not([class*="border-"]),
+  select:not([class*="border-"]) {
+    border: 1px solid var(--input);
+    background-color: var(--input-background);
+  }
+
+  input[type="text"]:focus:not([class*="border-0"]),
+  input[type="email"]:focus:not([class*="border-0"]),
+  input[type="password"]:focus:not([class*="border-0"]),
+  input[type="search"]:focus:not([class*="border-0"]),
+  input[type="tel"]:focus:not([class*="border-0"]),
+  input[type="url"]:focus:not([class*="border-0"]),
+  input[type="number"]:focus:not([class*="border-0"]),
+  textarea:focus:not([class*="border-0"]),
+  select:focus:not([class*="border-0"]) {
+    outline: none;
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px rgba(26, 77, 46, 0.1);
+  }
+}
+
+@layer utilities {
+  /* Ring utilities for focus states */
+  .ring-ring\/50 {
+    --tw-ring-color: rgba(26, 77, 46, 0.5);
+  }
+
+  /* Focus visible ring styles */
+  .focus-visible\:ring-ring\/50:focus-visible {
+    --tw-ring-color: rgba(26, 77, 46, 0.5);
+    box-shadow: 0 0 0 3px rgba(26, 77, 46, 0.5);
+  }
+
+  /* Use Arabic font for both RTL and LTR */
+  [dir="rtl"],
+  [dir="ltr"] {
+  font-family: var(--font-family-arabic);
+}
+
+  /* RTL Support */
+  [dir="rtl"] .space-x-2 > * + *,
+  [dir="rtl"] .space-x-reverse > * + *,
+  [dir="rtl"] .ml-2 {
+  margin-left: 0;
+    margin-right: 0.5rem;
+}
+
+[dir="rtl"] .mr-2 {
+    margin-left: 0.5rem;
+  margin-right: 0;
+}
+
+[dir="rtl"] .ml-auto {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+[dir="rtl"] .mr-auto {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+[dir="rtl"] .pl-2 {
+  padding-left: 0;
+    padding-right: 0.5rem;
+}
+
+[dir="rtl"] .pr-2 {
+    padding-left: 0.5rem;
+  padding-right: 0;
+}
+
+[dir="rtl"] .pl-4 {
+  padding-left: 0;
+  padding-right: 1rem;
+}
+
+[dir="rtl"] .pr-4 {
+  padding-left: 1rem;
+  padding-right: 0;
+}
+
+[dir="rtl"] .rounded-l-lg {
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+
+[dir="rtl"] .rounded-r-lg {
+    border-radius: 0.5rem 0 0 0.5rem;
+}
+
+[dir="rtl"] .text-left {
+  text-align: right;
+}
+
+[dir="rtl"] .text-right {
+  text-align: left;
+}
+
+[dir="rtl"] svg {
+  display: inline-block;
+}
+
+[dir="rtl"] .flip-rtl svg {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .no-flip svg {
+  transform: none;
+}
+
+.dir-ltr {
+  text-align: left;
+  direction: ltr;
+}
+
+  [dir="rtl"] .ltr-numbers {
+    direction: ltr;
+    display: inline-block;
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 640px) {
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+    button,
+    a {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  body {
+    font-size: 16px;
+  }
+}
+
+  /* User Selection */
+  button,
+  .no-select {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+  input,
+  textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+  /* HTML Base */
+html {
+  font-size: var(--font-size);
+  scroll-behavior: smooth;
+}
+
+  * {
+    transition: font-family 0.3s ease;
+  }
+
+  /* Animations */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.animate-slide-in-up {
+    animation: 0.6s ease-out slideInUp;
+}
+
+.animate-fade-in {
+    animation: 0.4s ease-out fadeIn;
+}
+
+.animate-shimmer {
+    background: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(255, 255, 255, 0.5) 50%,
+        transparent 100%
+      )
+      0 0 / 1000px 100%;
+  animation: 2s infinite shimmer;
+}
+
+  /* Images */
+img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+  button img,
+  a img {
+  pointer-events: auto;
+}
+
+  /* Watermark */
+.watermarked {
+  position: relative;
+}
+
+.watermarked:after {
+  content: "EVENTIUM";
+    color: rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+  white-space: nowrap;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  font-size: 3rem;
+  font-weight: bold;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+}
