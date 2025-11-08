@@ -69,8 +69,8 @@ export function AdminDashboard({
   language,
   onToggleLanguage: _onToggleLanguage,
   onNavigateHome,
-  onNavigateToEvents,
-  onNavigateToAdmin,
+  onNavigateToEvents: _onNavigateToEvents,
+  onNavigateToAdmin: _onNavigateToAdmin,
   onNavigateToAbout,
 }: AdminDashboardProps) {
   const [isCreateEventDialogOpen, setIsCreateEventDialogOpen] = useState(false);
