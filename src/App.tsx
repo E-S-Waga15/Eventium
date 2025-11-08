@@ -116,7 +116,6 @@ export default function App() {
           onNavigateHome={() => setCurrentPage('home')}
           onNavigateToEvents={() => setCurrentPage('events')}
           onNavigateToAdmin={() => setCurrentPage('admin')}
-          onNavigateToAbout={() => setCurrentPage('about')}
         />
       )}
 
