@@ -67,7 +67,7 @@ interface AdminDashboardProps {
 
 export function AdminDashboard({
   language,
-  onToggleLanguage,
+  onToggleLanguage: _onToggleLanguage,
   onNavigateHome,
   onNavigateToEvents,
   onNavigateToAdmin,
