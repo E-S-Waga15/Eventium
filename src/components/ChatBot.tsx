@@ -128,9 +128,10 @@ export function ChatBot({ language }: ChatBotProps) {
 
   return (
     <>
+ 
       {/* Chat Button - Responsive */}
       <motion.div
-        className={`fixed bottom-4 sm:bottom-6 z-[100] ${language === 'ar' ? 'left-4 sm:left-6' : 'right-4 sm:right-6'}`}
+        className={`fixed  bottom-4 sm:bottom-6 z-[100] ${language === 'ar' ? 'left-4 sm:left-6' : 'right-4 sm:right-6'}`}
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ delay: 1 }}
@@ -182,9 +183,10 @@ export function ChatBot({ language }: ChatBotProps) {
             className={`fixed bottom-20 sm:bottom-24 z-[90] w-[calc(100vw-2rem)] sm:w-96 max-w-md ${language === 'ar' ? 'left-4 sm:left-6' : 'right-4 sm:right-6'}`}
             dir="ltr"
           >
+            
             <Card className="overflow-hidden shadow-2xl border-primary/20">
               {/* Header */}
-              <div className="bg-gradient-to-r from-primary to-primary-light text-white p-3 sm:p-4">
+              <div className="bg-gradient-to-r from-primary to-primary-light text-white p-2 sm:p-4">
                 <div className="flex items-center justify-between flex-row-reverse">
                   <div className="flex items-center gap-2 sm:gap-3 flex-row-reverse">
                     <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 rounded-full flex items-center justify-center">

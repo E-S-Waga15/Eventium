@@ -42,55 +42,82 @@ export function AboutPage({
   onLogout,
 }: AboutPageProps) {
   const stats = [
-    { icon: Users, label: 'Active Users', value: '50,000+', color: 'text-primary' },
-    { icon: Globe, label: 'Events Hosted', value: '1,200+', color: 'text-accent' },
-    { icon: TrendingUp, label: 'Success Rate', value: '98%', color: 'text-primary' },
-    { icon: Award, label: 'Industry Awards', value: '15+', color: 'text-accent' },
+    { 
+      icon: Users, 
+      label: language === 'ar' ? 'مستخدم نشط' : 'Active Users', 
+      value: '50,000+', 
+      color: 'text-primary' 
+    },
+    { 
+      icon: Globe, 
+      label: language === 'ar' ? 'فعالية مستضافة' : 'Events Hosted', 
+      value: '1,200+', 
+      color: 'text-accent' 
+    },
+    { 
+      icon: TrendingUp, 
+      label: language === 'ar' ? 'معدل النجاح' : 'Success Rate', 
+      value: '98%', 
+      color: 'text-primary' 
+    },
+    { 
+      icon: Award, 
+      label: language === 'ar' ? 'جائزة صناعية' : 'Industry Awards', 
+      value: '15+', 
+      color: 'text-accent' 
+    },
   ];
 
   const features = [
     {
       icon: Target,
-      title: 'Our Mission',
-      description: 'To connect people with world-class events and exhibitions, fostering meaningful business relationships and cultural exchange.',
+      title: language === 'ar' ? 'مهمتنا' : 'Our Mission',
+      description: language === 'ar' 
+        ? 'ربط الناس بأفضل الفعاليات والمعارض العالمية، وتعزيز العلاقات التجارية الهادفة وتبادل الثقافات.'
+        : 'To connect people with world-class events and exhibitions, fostering meaningful business relationships and cultural exchange.',
     },
     {
       icon: Eye,
-      title: 'Our Vision',
-      description: 'To become the leading global platform for event discovery and management in the Middle East and beyond.',
+      title: language === 'ar' ? 'رؤيتنا' : 'Our Vision',
+      description: language === 'ar'
+        ? 'أن نصبح المنصة العالمية الرائدة لاكتشاف وإدارة الفعاليات في الشرق الأوسط وما بعده.'
+        : 'To become the leading global platform for event discovery and management in the Middle East and beyond.',
     },
     {
       icon: Award,
-      title: 'Our Values',
-      description: 'Excellence, Innovation, Integrity, and Customer-Centricity guide everything we do.',
+      title: language === 'ar' ? 'قيمنا' : 'Our Values',
+      description: language === 'ar'
+        ? 'التميز، الابتكار، النزاهة، وتركيز العملاء هي ما يوجه كل ما نقوم به.'
+        : 'Excellence, Innovation, Integrity, and Customer-Centricity guide everything we do.',
     },
   ];
 
   const team = [
     {
-      name: 'Ahmed Al-Rashid',
-      role: 'CEO & Founder',
+      name: language === 'ar' ? 'أحمد الرشيد' : 'Ahmed Al-Rashid',
+      role: language === 'ar' ? 'الرئيس التنفيذي والمؤسس' : 'CEO & Founder',
       image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300&h=300&fit=crop',
     },
     {
       name: 'Sarah Johnson',
-      role: 'Chief Technology Officer',
+      role: language === 'ar' ? 'الرئيس التقني' : 'Chief Technology Officer',
       image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=300&h=300&fit=crop',
     },
     {
-      name: 'Mohammed Al-Fahad',
-      role: 'Head of Operations',
+      name: language === 'ar' ? 'محمد الفهد' : 'Mohammed Al-Fahad',
+      role: language === 'ar' ? 'رئيس العمليات' : 'Head of Operations',
       image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=300&h=300&fit=crop',
     },
     {
       name: 'Emily Chen',
-      role: 'Marketing Director',
+      role: language === 'ar' ? 'مدير التسويق' : 'Marketing Director',
       image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&h=300&fit=crop',
     },
   ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" dir={language === 'ar' ? 'rtl' : 'ltr'}>
+      {language === 'ar' && <style>{'body { font-family: "Tajawal", "Cairo", sans-serif; }'}</style>}
       <Navbar
         language={language}
         onToggleLanguage={onToggleLanguage}
@@ -111,13 +138,16 @@ export function AboutPage({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <Badge className="mb-4 bg-accent text-accent-foreground">About Us</Badge>
+            <Badge className="mb-4 bg-accent text-accent-foreground">
+              {language === 'ar' ? 'من نحن' : 'About Us'}
+            </Badge>
             <h1 className="text-4xl md:text-6xl mb-6">
-              Connecting People Through Events
+              {language === 'ar' ? 'ربط الناس من خلال الفعاليات' : 'Connecting People Through Events'}
             </h1>
             <p className="text-xl opacity-90 max-w-3xl mx-auto">
-              Eventium is the premier platform for discovering and managing world-class events, 
-              exhibitions, and conferences across the Middle East and beyond.
+              {language === 'ar' 
+                ? 'إيفينتيوم هي المنصة الرائدة لاكتشاف وإدارة الفعاليات والمعارض والمؤتمرات الراقية في الشرق الأوسط وما وراءه.'
+                : 'Eventium is the premier platform for discovering and managing world-class events, exhibitions, and conferences across the Middle East and beyond.'}
             </p>
           </motion.div>
         </div>
@@ -163,10 +193,12 @@ export function AboutPage({
             className="text-center mb-12"
           >
             <h2 className="text-3xl md:text-4xl mb-4 text-primary">
-              What Drives Us
+              {language === 'ar' ? 'ما يدفعنا' : 'What Drives Us'}
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Our mission, vision, and values shape everything we do
+              {language === 'ar' 
+                ? 'مهمتنا ورؤيتنا وقيمنا تشكل كل ما نقوم به' 
+                : 'Our mission, vision, and values shape everything we do'}
             </p>
           </motion.div>
 
@@ -203,28 +235,32 @@ export function AboutPage({
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
             >
-              <Badge className="mb-4 bg-primary text-white">Our Story</Badge>
+              <Badge className="mb-4 bg-primary text-white">
+                {language === 'ar' ? 'قصتنا' : 'Our Story'}
+              </Badge>
               <h2 className="text-3xl md:text-4xl mb-6 text-primary">
-                Building Bridges Through Events
+                {language === 'ar' ? 'بناء الجسور من خلال الفعاليات' : 'Building Bridges Through Events'}
               </h2>
               <div className="space-y-4 text-muted-foreground">
                 <p>
-                  Founded in 2020, Eventium emerged from a simple idea: make it easier for people to 
-                  discover and participate in amazing events and exhibitions.
+                  {language === 'ar' 
+                    ? 'تأسست إيفينتيوم في عام 2020 من فكرة بسيطة: تسهيل اكتشاف والمشاركة في الفعاليات والمعارض المذهلة.'
+                    : 'Founded in 2020, Eventium emerged from a simple idea: make it easier for people to discover and participate in amazing events and exhibitions.'}
                 </p>
                 <p>
-                  What started as a small platform has grown into the region's leading event discovery 
-                  and management solution, serving thousands of visitors and hundreds of event organizers.
+                  {language === 'ar'
+                    ? 'ما بدأ كمنصة صغيرة تحول إلى الحل الرائد في المنطقة لاكتشاف وإدارة الفعاليات، حيث يخدم آلاف الزوار ومئات المنظمين.'
+                    : "What started as a small platform has grown into the region's leading event discovery and management solution, serving thousands of visitors and hundreds of event organizers."}
                 </p>
                 <p>
-                  Today, we're proud to facilitate connections between attendees, exhibitors, and 
-                  organizers across industries ranging from technology and manufacturing to food and 
-                  real estate.
+                  {language === 'ar'
+                    ? 'نفخر اليوم بتسهيل الروابط بين الحضور والعارضين والمنظمين عبر صناعات تتراوح من التكنولوجيا والتصنيع إلى الطعام والعقارات.'
+                    : "Today, we're proud to facilitate connections between attendees, exhibitors, and organizers across industries ranging from technology and manufacturing to food and real estate."}
                 </p>
               </div>
               <Button className="mt-6 bg-primary hover:bg-primary/90" onClick={onNavigateToEvents}>
-                Explore Events
-                <ArrowRight className="w-4 h-4 ml-2" />
+                {language === 'ar' ? 'استكشف الفعاليات' : 'Explore Events'}
+                <ArrowRight className={`w-4 h-4 ${language === 'ar' ? 'ml-0 mr-2' : 'ml-2'}`} />
               </Button>
             </motion.div>
 
@@ -259,10 +295,10 @@ export function AboutPage({
             className="text-center mb-12"
           >
             <h2 className="text-3xl md:text-4xl mb-4 text-primary">
-              Meet Our Team
+              {language === 'ar' ? 'تعرف على فريقنا' : 'Meet Our Team'}
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              The passionate people behind Eventium
+              {language === 'ar' ? 'الأشخاص المتحمسون وراء منصة إيفينتيوم' : 'The passionate people behind Eventium'}
             </p>
           </motion.div>
 
@@ -300,9 +336,13 @@ export function AboutPage({
             viewport={{ once: true }}
             className="bg-gradient-to-r from-primary to-primary-light rounded-2xl p-12 text-center text-white"
           >
-            <h2 className="text-3xl md:text-4xl mb-4">Ready to Get Started?</h2>
+            <h2 className="text-3xl md:text-4xl mb-4">
+              {language === 'ar' ? 'هل أنت مستعد للبدء؟' : 'Ready to Get Started?'}
+            </h2>
             <p className="text-xl mb-8 opacity-90">
-              Join thousands of event enthusiasts on Eventium today
+              {language === 'ar' 
+                ? 'انضم إلى آلاف محبي الفعاليات على منصة إيفينتيوم اليوم'
+                : 'Join thousands of event enthusiasts on Eventium today'}
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               <Button
@@ -310,8 +350,8 @@ export function AboutPage({
                 size="lg"
                 className="bg-accent hover:bg-accent/90 text-accent-foreground"
               >
-                Create Account
-                <ArrowRight className="w-4 h-4 ml-2" />
+                {language === 'ar' ? 'إنشاء حساب' : 'Create Account'}
+                <ArrowRight className={`w-4 h-4 ${language === 'ar' ? 'ml-0 mr-2' : 'ml-2'}`} />
               </Button>
               <Button
                 onClick={onNavigateToEvents}
@@ -319,7 +359,7 @@ export function AboutPage({
                 size="lg"
                 className="bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white/20"
               >
-                Browse Events
+                {language === 'ar' ? 'تصفح الفعاليات' : 'Browse Events'}
               </Button>
             </div>
           </motion.div>

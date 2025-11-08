@@ -141,7 +141,7 @@ export function PaymentDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir={direction}>
+      <DialogContent className="w-[95vw] max-w-300px sm:max-w-3xl max-h-[90vh] overflow-y-auto" dir={direction}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <CreditCard className={`w-6 h-6 text-primary ${language === 'ar' ? 'ml-2' : 'mr-2'}`} />
