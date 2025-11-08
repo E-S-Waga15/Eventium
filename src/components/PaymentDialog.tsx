@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CreditCard, Lock, CheckCircle2, AlertCircle } from 'lucide-react';
+import { CreditCard, Lock, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';

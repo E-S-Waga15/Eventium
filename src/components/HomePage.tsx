@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Search, Calendar, MapPin, Filter, ArrowRight, Sparkles } from 'lucide-react';
+import { Search, Calendar, MapPin, ArrowRight, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Navbar } from './Navbar';
 import { Button } from './ui/button';

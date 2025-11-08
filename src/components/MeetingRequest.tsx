@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Calendar, Clock, Users, Video, MapPin, CheckCircle2 } from 'lucide-react';
+import { Calendar, Clock, Video, MapPin, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
@@ -36,7 +36,7 @@ interface MeetingRequestProps {
 interface Meeting {
   id: string;
   recipientName: string;
-  recipientType: string;
+  recipientType: 'exhibitor' | 'visitor' | 'organizer';
   date: string;
   time: string;
   location: string;
@@ -49,7 +49,7 @@ export function MeetingRequest({
   language,
   recipientType = 'exhibitor',
   recipientName,
-  eventId,
+  eventId, // eslint-disable-line @typescript-eslint/no-unused-vars
 }: MeetingRequestProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [meetingData, setMeetingData] = useState({
@@ -134,7 +134,7 @@ export function MeetingRequest({
     }
   };
 
-  const getStatusText = (status: string) => {
+  const getStatusTranslation = (status: string) => {
     const statusMap = {
       en: {
         confirmed: 'Confirmed',
@@ -146,8 +146,31 @@ export function MeetingRequest({
         pending: 'قيد الانتظار',
         rejected: 'مرفوض',
       },
+      zh: {
+        confirmed: '已确认',
+        pending: '待处理',
+        rejected: '已拒绝',
+      },
+      ru: {
+        confirmed: 'Подтверждено',
+        pending: 'В ожидании',
+        rejected: 'Отклонено',
+      },
+      hi: {
+        confirmed: 'पुष्टि की गई',
+        pending: 'लंबित',
+        rejected: 'अस्वीकृत',
+      },
+      fr: {
+        confirmed: 'Confirmé',
+        pending: 'En attente',
+        rejected: 'Rejeté',
+      },
     };
-    return statusMap[language][status as keyof typeof statusMap.en] || status;
+    
+    // Fallback to English if the language is not found
+    const langMap = statusMap[language] || statusMap.en;
+    return langMap[status as keyof typeof statusMap.en] || status;
   };
 
   return (
@@ -191,7 +214,7 @@ export function MeetingRequest({
                     </Label>
                     <Select
                       value={meetingData.recipientType}
-                      onValueChange={(value) =>
+                      onValueChange={(value: 'exhibitor' | 'visitor' | 'organizer') =>
                         setMeetingData({ ...meetingData, recipientType: value })
                       }
                     >
@@ -392,7 +415,7 @@ export function MeetingRequest({
                         <div className="flex items-start justify-between mb-2">
                           <h4 className="">{meeting.recipientName}</h4>
                           <Badge className={getStatusColor(meeting.status)}>
-                            {getStatusText(meeting.status)}
+                            {getStatusTranslation(meeting.status)}
                           </Badge>
                         </div>
                         <div className="space-y-1 text-sm text-muted-foreground">

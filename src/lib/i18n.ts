@@ -1,6 +1,382 @@
 export type Language = 'en' | 'ar' | 'zh' | 'ru' | 'hi' | 'fr';
 
-export const translations = {
+interface TranslationKeys {
+  // Navigation
+  home: string;
+  events: string;
+  upcomingEvents: string;
+  documentedEvents: string;
+  organizers: string;
+  about: string;
+  login: string;
+  logout: string;
+  dashboard: string;
+  profile: string;
+  settings: string;
+
+  // Hero Section
+  heroTitle: string;
+  heroSubtitle: string;
+  searchPlaceholder: string;
+  exploreEvents: string;
+  getStarted: string;
+  learnMore: string;
+
+  // Event Categories
+  categories: string;
+  industrial: string;
+  agricultural: string;
+  food: string;
+  government: string;
+  employment: string;
+  educational: string;
+  commercial: string;
+  technical: string;
+  realEstate: string;
+
+  // Filters
+  filterBy: string;
+  location: string;
+  date: string;
+  category: string;
+  eventType: string;
+  allLocations: string;
+  allCategories: string;
+  clearFilters: string;
+  applyFilters: string;
+  view: string;
+  viewMode: string;
+
+  // Event Card
+  viewDetails: string;
+  register: string;
+  addToCalendar: string;
+  share: string;
+  bookmarked: string;
+  bookmark: string;
+  free: string;
+  paid: string;
+  private: string;
+  featured: string;
+
+  // Event Details
+  eventDetails: string;
+  organizer: string;
+  venue: string;
+  duration: string;
+  schedule: string;
+  participants: string;
+  gallery: string;
+  registerNow: string;
+  backToEvents: string;
+  eventOrganizer: string;
+  visitWebsite: string;
+  targetAudience: string;
+
+  // Subscription Plans
+  subscriptionPlans: string;
+  choosePlan: string;
+
+  threeMonths: string;
+  oneYear: string;
+  lifetime: string;
+  selectPlan: string;
+  currentPlan: string;
+  upgradePlan: string;
+
+  // Plan Details
+  freePlanTitle: string;
+  freePlanFeatures: string;
+  threeMonthsPlanTitle: string;
+  threeMonthsPlanPrice: string;
+  threeMonthsPlanFeatures: string;
+  oneYearPlanTitle: string;
+  oneYearPlanPrice: string;
+  oneYearPlanFeatures: string;
+  lifetimePlanTitle: string;
+  lifetimePlanPrice: string;
+  lifetimePlanFeatures: string;
+
+  // Plan Features
+  unlimitedEvents: string;
+  unlimitedContacts: string;
+  eventsCount: string;
+  contactsCount: string;
+  qrScanning: string;
+  analyticsReports: string;
+  meetingRequests: string;
+  prioritySupport: string;
+
+  // Visitor Dashboard
+  visitorDashboard: string;
+  myEvents: string;
+  upcomingBookings: string;
+  pastEvents: string;
+  myBookmarks: string;
+  accountSettings: string;
+  welcomeBack: string;
+  overview: string;
+
+  // Admin/Organizer Dashboard
+  adminDashboard: string;
+  createEvent: string;
+  manageEvents: string;
+  viewAnalytics: string;
+  attendees: string;
+  qrScans: string;
+
+  reports: string;
+  totalEvents: string;
+  totalAttendees: string;
+
+  // Loyalty Program
+  loyaltyProgram: string;
+  yourPoints: string;
+  scanQR: string;
+  earnPoints: string;
+  prizes: string;
+  pointsEarned: string;
+  redeemPoints: string;
+
+  // Meetings
+  requestMeeting: string;
+  scheduleMeeting: string;
+  meetingWith: string;
+  selectTimeSlot: string;
+  confirmMeeting: string;
+  meetingRequested: string;
+  viewMeetings: string;
+  upcomingMeetings: string;
+
+  // Chat Bot
+  chatWithUs: string;
+  howCanWeHelp: string;
+  askQuestion: string;
+  onlineNow: string;
+  eventiumAssistant: string;
+
+  // Common
+  save: string;
+  cancel: string;
+  submit: string;
+  delete: string;
+  edit: string;
+
+  loading: string;
+  error: string;
+  success: string;
+  confirm: string;
+  back: string;
+  next: string;
+  previous: string;
+  search: string;
+
+  // Form Fields
+  fullName: string;
+  email: string;
+  phone: string;
+  password: string;
+  confirmPassword: string;
+  message: string;
+  description: string;
+  title: string;
+
+  // Messages
+  loginSuccess: string;
+  registerSuccess: string;
+  eventBookmarked: string;
+  eventRegistered: string;
+  fillAllFields: string;
+  operationSuccess: string;
+
+  // Payment
+  proceedToPayment: string;
+  paymentMethod: string;
+  cardNumber: string;
+  expiryDate: string;
+  cvv: string;
+  payNow: string;
+
+  // Time
+  today: string;
+  tomorrow: string;
+  yesterday: string;
+  thisWeek: string;
+  thisMonth: string;
+
+  // Stats
+  from: string;
+  to: string;
+  lastMonth: string;
+  foundResults: string;
+  results: string;
+
+  // Locations
+  dubai: string;
+  riyadh: string;
+  cairo: string;
+  doha: string;
+  amman: string;
+  abuDhabi: string;
+
+  // Additional translations
+  backToHome: string;
+  eventNotFound: string;
+  goHome: string;
+  freeEntry: string;
+  paidEntry: string;
+  privateEvent: string;
+
+  scheduleAnnouncedSoon: string;
+  participantListUpdatedSoon: string;
+  galleryAvailableAfter: string;
+  pleaseFillDetails: string;
+  linkCopied: string;
+  bookmarkRemoved: string;
+  completePayment: string;
+  enterPaymentDetails: string;
+  paymentSecure: string;
+  creditDebitCard: string;
+  nameOnCard: string;
+  orderSummary: string;
+  subtotal: string;
+  tax: string;
+  total: string;
+  byClickingPay: string;
+  processing: string;
+  readyToDiscover: string;
+  joinThousands: string;
+  browseEvents: string;
+  createAccount: string;
+  connectingPeople: string;
+  aboutUsDescription: string;
+  activeUsers: string;
+  eventsHosted: string;
+  successRate: string;
+  industryAwards: string;
+  ourMission: string;
+  ourMissionDesc: string;
+  ourVision: string;
+  ourVisionDesc: string;
+  ourValues: string;
+  ourValuesDesc: string;
+  whatDrivesUs: string;
+  whatDrivesUsDesc: string;
+  ourStory: string;
+  buildingBridges: string;
+  ourStoryDesc1: string;
+  ourStoryDesc2: string;
+  ourStoryDesc3: string;
+  meetOurTeam: string;
+  teamDescription: string;
+  readyToGetStarted: string;
+  joinThousandsToday: string;
+  exploreEventsAcross: string;
+  dontMissOut: string;
+  freeForever: string;
+  eventsAccess: string;
+  pointsToNextReward: string;
+  readyToScan: string;
+  positionQRCode: string;
+  startScanning: string;
+  totalPoints: string;
+  scanHistory: string;
+  scans: string;
+  booth: string;
+  tipsEarnMorePoints: string;
+  scanQRAtBooth: string;
+  answerInteractiveQuestions: string;
+  viewPromotionalMaterials: string;
+  everyPointBringsCloser: string;
+  meetingDetails: string;
+  recipientType: string;
+  recipientName: string;
+  enterCompanyName: string;
+  time: string;
+  durationMinutes: string;
+  minutes: string;
+  meetingType: string;
+  inPerson: string;
+  virtual: string;
+  meetingLink: string;
+  meetingRoom: string;
+  addNotes: string;
+  scheduledMeetings: string;
+  tipsEffectiveMeetings: string;
+  defineAgenda: string;
+  bePunctual: string;
+  prepareQuestions: string;
+  manageYourEvents: string;
+  qrScansToday: string;
+  fillRequiredFields: string;
+  eventCreatedSuccess: string;
+  exhibitor: string;
+  visitor: string;
+ 
+  openInGoogleMaps: string;
+  eventName: string;
+  status: string;
+  actions: string;
+  upcoming: string;
+  completed: string;
+  viewAndManage: string;
+  eventPerformance: string;
+  topPerformingEvents: string;
+  engagementMetrics: string;
+  keyEngagementIndicators: string;
+  averageVisitDuration: string;
+  boothsVisited: string;
+  returnVisitors: string;
+  manageAttendees: string;
+
+  qrScanActivity: string;
+  realTimeBoothEngagement: string;
+
+  hourlyDistribution: string;
+  qrScansByHour: string;
+  generateDetailedReports: string;
+  visitorReport: string;
+  demographicsDurationEngagement: string;
+  exhibitorReport: string;
+  boothPerformanceLeads: string;
+  financialReport: string;
+  revenueExpensesROI: string;
+  engagementReport: string;
+  qrScansMeetingsInteractions: string;
+  generateReport: string;
+  fillDetailsToCreate: string;
+  eventTitle: string;
+  fromLastMonth: string;
+  allMyEvents: string;
+  viewAndManageRegistrations: string;
+  registered: string;
+  choosePlanFitsNeeds: string;
+  current: string;
+  additionalContactPackages: string;
+  boostNetworkingCapabilities: string;
+  contacts: string;
+  purchase: string;
+
+  scanQRCodesEarnPoints: string;
+  totalPointsEarned: string;
+  qrCodeScans: string;
+  eventAttendance: string;
+
+  redeemPointsForRewards: string;
+  freeEventPass: string;
+  vipLoungeAccess: string;
+  premiumUpgrade: string;
+  redeem: string;
+  locked: string;
+  points: string;
+  [key: string]: string | Record<string, string>;
+}
+
+type Translations = {
+  [key in Language]: TranslationKeys;
+};
+
+export const translations: Translations = {
   en: {
     // Navigation
     home: 'Home',
@@ -14,7 +390,7 @@ export const translations = {
     dashboard: 'Dashboard',
     profile: 'Profile',
     settings: 'Settings',
-    
+
     // Hero Section
     heroTitle: 'Discover Amazing Events & Exhibitions',
     heroSubtitle: 'Connect with world-class events, exhibitions, and conferences',
@@ -22,7 +398,7 @@ export const translations = {
     exploreEvents: 'Explore Events',
     getStarted: 'Get Started',
     learnMore: 'Learn More',
-    
+
     // Event Categories
     categories: 'Categories',
     industrial: 'Industrial',
@@ -34,7 +410,7 @@ export const translations = {
     commercial: 'Commercial',
     technical: 'Technical',
     realEstate: 'Real Estate',
-    
+
     // Filters
     filterBy: 'Filter By',
     location: 'Location',
@@ -47,7 +423,7 @@ export const translations = {
     applyFilters: 'Apply Filters',
     view: 'View',
     viewMode: 'View Mode',
-    
+
     // Event Card
     viewDetails: 'View Details',
     register: 'Register',
@@ -59,10 +435,10 @@ export const translations = {
     paid: 'Paid',
     private: 'Private',
     featured: 'Featured',
-    
+
     // Event Details
     eventDetails: 'Event Details',
-    organizer: 'Organizer',
+
     venue: 'Venue',
     duration: 'Duration',
     schedule: 'Schedule',
@@ -73,18 +449,18 @@ export const translations = {
     eventOrganizer: 'Event Organizer',
     visitWebsite: 'Visit Website',
     targetAudience: 'Target Audience',
-    
+
     // Subscription Plans
     subscriptionPlans: 'Subscription Plans',
     choosePlan: 'Choose Your Plan',
-    free: 'Free',
+
     threeMonths: '3 Months',
     oneYear: '1 Year',
     lifetime: 'Lifetime',
     selectPlan: 'Select Plan',
     currentPlan: 'Current Plan',
     upgradePlan: 'Upgrade Plan',
-    
+
     // Plan Details
     freePlanTitle: 'Free Trial',
     freePlanFeatures: '1 event • 5 contact attempts',
@@ -97,7 +473,7 @@ export const translations = {
     lifetimePlanTitle: 'Lifetime Access',
     lifetimePlanPrice: '$299',
     lifetimePlanFeatures: 'Unlimited events • Unlimited contacts',
-    
+
     // Plan Features
     unlimitedEvents: 'Unlimited Events',
     unlimitedContacts: 'Unlimited Contacts',
@@ -107,7 +483,7 @@ export const translations = {
     analyticsReports: 'Analytics & Reports',
     meetingRequests: 'Meeting Requests',
     prioritySupport: 'Priority Support',
-    
+
     // Visitor Dashboard
     visitorDashboard: 'Visitor Dashboard',
     myEvents: 'My Events',
@@ -117,7 +493,7 @@ export const translations = {
     accountSettings: 'Account Settings',
     welcomeBack: 'Welcome back',
     overview: 'Overview',
-    
+
     // Admin/Organizer Dashboard
     adminDashboard: 'Organizer Dashboard',
     createEvent: 'Create Event',
@@ -125,11 +501,11 @@ export const translations = {
     viewAnalytics: 'View Analytics',
     attendees: 'Attendees',
     qrScans: 'QR Scans',
-    meetingRequests: 'Meeting Requests',
+
     reports: 'Reports',
     totalEvents: 'Total Events',
     totalAttendees: 'Total Attendees',
-    
+
     // Loyalty Program
     loyaltyProgram: 'Loyalty Program',
     yourPoints: 'Your Points',
@@ -138,7 +514,7 @@ export const translations = {
     prizes: 'Distinguished Visitor Prizes',
     pointsEarned: 'Points Earned',
     redeemPoints: 'Redeem Points',
-    
+
     // Meetings
     requestMeeting: 'Request Meeting',
     scheduleMeeting: 'Schedule Meeting',
@@ -148,21 +524,21 @@ export const translations = {
     meetingRequested: 'Meeting requested successfully!',
     viewMeetings: 'View Meetings',
     upcomingMeetings: 'Upcoming Meetings',
-    
+
     // Chat Bot
     chatWithUs: 'Chat with Us',
     howCanWeHelp: 'How can we help you today?',
     askQuestion: 'Ask a question...',
     onlineNow: 'Online now',
     eventiumAssistant: 'Eventium Assistant',
-    
+
     // Common
-    save: 'Save',
+
     cancel: 'Cancel',
     submit: 'Submit',
     delete: 'Delete',
     edit: 'Edit',
-    view: 'View',
+
     loading: 'Loading...',
     error: 'Error',
     success: 'Success',
@@ -171,7 +547,7 @@ export const translations = {
     next: 'Next',
     previous: 'Previous',
     search: 'Search',
-    
+
     // Form Fields
     fullName: 'Full Name',
     email: 'Email',
@@ -181,7 +557,7 @@ export const translations = {
     message: 'Message',
     description: 'Description',
     title: 'Title',
-    
+
     // Messages
     loginSuccess: 'Login successful!',
     registerSuccess: 'Registration successful!',
@@ -189,7 +565,7 @@ export const translations = {
     eventRegistered: 'Successfully registered for event!',
     fillAllFields: 'Please fill in all fields',
     operationSuccess: 'Operation completed successfully!',
-    
+
     // Payment
     proceedToPayment: 'Proceed to Payment',
     paymentMethod: 'Payment Method',
@@ -197,21 +573,21 @@ export const translations = {
     expiryDate: 'Expiry Date',
     cvv: 'CVV',
     payNow: 'Pay Now',
-    
+
     // Time
     today: 'Today',
     tomorrow: 'Tomorrow',
     yesterday: 'Yesterday',
     thisWeek: 'This Week',
     thisMonth: 'This Month',
-    
+
     // Stats
     from: 'from',
     to: 'to',
     lastMonth: 'last month',
     foundResults: 'Found',
     results: 'results',
-    
+
     // Locations
     dubai: 'Dubai, UAE',
     riyadh: 'Riyadh, Saudi Arabia',
@@ -219,7 +595,7 @@ export const translations = {
     doha: 'Doha, Qatar',
     amman: 'Amman, Jordan',
     abuDhabi: 'Abu Dhabi, UAE',
-    
+
     // Additional translations
     backToHome: 'Back to Home',
     eventNotFound: 'Event not found',
@@ -227,7 +603,7 @@ export const translations = {
     freeEntry: 'Free Entry',
     paidEntry: 'Paid Entry',
     privateEvent: 'Private Event',
-    visitWebsite: 'Visit Website',
+
     scheduleAnnouncedSoon: 'Schedule will be announced soon',
     participantListUpdatedSoon: 'Participant list will be updated soon',
     galleryAvailableAfter: 'Gallery will be available after the event',
@@ -329,10 +705,10 @@ export const translations = {
     boothsVisited: 'Booths Visited (Avg)',
     returnVisitors: 'Return Visitors',
     manageAttendees: 'Manage event attendees and registrations',
-    viewDetails: 'View Details',
+
     qrScanActivity: 'QR Scan Activity',
     realTimeBoothEngagement: 'Real-time booth engagement',
-    booth: 'Booth',
+
     hourlyDistribution: 'Hourly Distribution',
     qrScansByHour: 'QR scans by hour',
     generateDetailedReports: 'Generate detailed event reports',
@@ -362,7 +738,7 @@ export const translations = {
     totalPointsEarned: 'Total Points Earned',
     qrCodeScans: 'QR Code scans',
     eventAttendance: 'Event attendance',
-    events: 'events',
+
     redeemPointsForRewards: 'Redeem your points for amazing rewards',
     freeEventPass: 'Free Event Pass',
     vipLoungeAccess: 'VIP Lounge Access',
@@ -371,7 +747,7 @@ export const translations = {
     locked: 'Locked',
     points: 'points',
   },
-  
+
   ar: {
     // Navigation
     home: 'الرئيسية',
@@ -385,7 +761,7 @@ export const translations = {
     dashboard: 'لوحة التحكم',
     profile: 'الملف الشخصي',
     settings: 'الإعدادات',
-    
+
     // Hero Section
     heroTitle: 'اكتشف فعاليات ومعارض مذهلة',
     heroSubtitle: 'تواصل مع فعاليات ومعارض ومؤتمرات عالمية المستوى',
@@ -393,7 +769,7 @@ export const translations = {
     exploreEvents: 'استكشف الفعاليات',
     getStarted: 'ابدأ الآن',
     learnMore: 'اعرف المزيد',
-    
+
     // Event Categories
     categories: 'الفئات',
     industrial: 'صناعي',
@@ -405,7 +781,7 @@ export const translations = {
     commercial: 'تجاري',
     technical: 'تقني',
     realEstate: 'عقاري',
-    
+
     // Filters
     filterBy: 'تصفية حسب',
     location: 'الموقع',
@@ -418,7 +794,7 @@ export const translations = {
     applyFilters: 'تطبيق الفلاتر',
     view: 'عرض',
     viewMode: 'طريقة العرض',
-    
+
     // Event Card
     viewDetails: 'عرض التفاصيل',
     register: 'التسجيل',
@@ -430,7 +806,7 @@ export const translations = {
     paid: 'مدفوع',
     private: 'خاص',
     featured: 'مميز',
-    
+
     // Event Details
     eventDetails: 'تفاصيل الفعالية',
     organizer: 'الجهة المنظمة',
@@ -444,18 +820,18 @@ export const translations = {
     eventOrganizer: 'منظم الفعالية',
     visitWebsite: 'زيارة الموقع',
     targetAudience: 'الجمهور المستهدف',
-    
+
     // Subscription Plans
     subscriptionPlans: 'باقات الاشتراك',
     choosePlan: 'اختر باقتك',
-    free: 'مجاني',
+
     threeMonths: '3 أشهر',
     oneYear: 'سنة',
     lifetime: 'مدى الحياة',
     selectPlan: 'اختر الباقة',
     currentPlan: 'الباقة الحالية',
     upgradePlan: 'ترقية الباقة',
-    
+
     // Plan Details
     freePlanTitle: 'تجربة مجانية',
     freePlanFeatures: 'فعالية واحدة • 5 عمليات اتصال',
@@ -468,7 +844,7 @@ export const translations = {
     lifetimePlanTitle: 'وصول مدى الحياة',
     lifetimePlanPrice: '299$',
     lifetimePlanFeatures: 'فعاليات غير محدودة • جهات اتصال غير محدودة',
-    
+
     // Plan Features
     unlimitedEvents: 'فعاليات غير محدودة',
     unlimitedContacts: 'جهات اتصال غير محدودة',
@@ -478,7 +854,7 @@ export const translations = {
     analyticsReports: 'التحليلات والتقارير',
     meetingRequests: 'طلبات الاجتماع',
     prioritySupport: 'دعم أولوية',
-    
+
     // Visitor Dashboard
     visitorDashboard: 'لوحة الزائر',
     myEvents: 'فعالياتي',
@@ -488,7 +864,7 @@ export const translations = {
     accountSettings: 'إعدادات الحساب',
     welcomeBack: 'مرحباً بعودتك',
     overview: 'نظرة عامة',
-    
+
     // Admin/Organizer Dashboard
     adminDashboard: 'لوحة الشركة المنظمة',
     createEvent: 'إنشاء فعالية',
@@ -496,11 +872,11 @@ export const translations = {
     viewAnalytics: 'عرض التحليلات',
     attendees: 'الحضور',
     qrScans: 'مسح الأكواد',
-    meetingRequests: 'طلبات الاجتماع',
+
     reports: 'التقارير',
     totalEvents: 'إجمالي الفعاليات',
     totalAttendees: 'إجمالي الحضور',
-    
+
     // Loyalty Program
     loyaltyProgram: 'برنامج الولاء',
     yourPoints: 'نقاطك',
@@ -509,7 +885,7 @@ export const translations = {
     prizes: 'جوائز الزوار المميزين',
     pointsEarned: 'النقاط المكتسبة',
     redeemPoints: 'استبدال النقاط',
-    
+
     // Meetings
     requestMeeting: 'طلب اجتماع',
     scheduleMeeting: 'جدولة اجتماع',
@@ -519,21 +895,21 @@ export const translations = {
     meetingRequested: 'تم طلب الاجتماع بنجاح!',
     viewMeetings: 'عرض الاجتماعات',
     upcomingMeetings: 'الاجتماعات القادمة',
-    
+
     // Chat Bot
     chatWithUs: 'تحدث معنا',
     howCanWeHelp: 'كيف يمكننا مساعدتك اليوم؟',
     askQuestion: 'اسأل سؤالاً...',
     onlineNow: 'متصل الآن',
     eventiumAssistant: 'مساعد Eventium',
-    
+
     // Common
     save: 'حفظ',
     cancel: 'إلغاء',
     submit: 'إرسال',
     delete: 'حذف',
     edit: 'تعديل',
-    view: 'عرض',
+
     loading: 'جاري التحميل...',
     error: 'خطأ',
     success: 'نجاح',
@@ -542,7 +918,7 @@ export const translations = {
     next: 'التالي',
     previous: 'السابق',
     search: 'بحث',
-    
+
     // Form Fields
     fullName: 'الاسم الكامل',
     email: 'البريد الإلكتروني',
@@ -552,7 +928,7 @@ export const translations = {
     message: 'الرسالة',
     description: 'الوصف',
     title: 'العنوان',
-    
+
     // Messages
     loginSuccess: 'تم تسجيل الدخول بنجاح!',
     registerSuccess: 'تم التسجيل بنجاح!',
@@ -560,7 +936,7 @@ export const translations = {
     eventRegistered: 'تم التسجيل في الفعالية بنجاح!',
     fillAllFields: 'الرجاء ملء جميع الحقول',
     operationSuccess: 'تمت العملية بنجاح!',
-    
+
     // Payment
     proceedToPayment: 'المتابعة للدفع',
     paymentMethod: 'طريقة الدفع',
@@ -568,21 +944,21 @@ export const translations = {
     expiryDate: 'تاريخ الانتهاء',
     cvv: 'رمز الأمان',
     payNow: 'ادفع الآن',
-    
+
     // Time
     today: 'اليوم',
     tomorrow: 'غداً',
     yesterday: 'أمس',
     thisWeek: 'هذا الأسبوع',
     thisMonth: 'هذا الشهر',
-    
+
     // Stats
     from: 'من',
     to: 'إلى',
     lastMonth: 'الشهر الماضي',
     foundResults: 'تم العثور على',
     results: 'نتيجة',
-    
+
     // Locations
     dubai: 'دبي، الإمارات',
     riyadh: 'الرياض، السعودية',
@@ -590,7 +966,7 @@ export const translations = {
     doha: 'الدوحة، قطر',
     amman: 'عمان، الأردن',
     abuDhabi: 'أبو ظبي، الإمارات',
-    
+
     // Additional translations
     backToHome: 'العودة للرئيسية',
     eventNotFound: 'الفعالية غير موجودة',
@@ -598,7 +974,7 @@ export const translations = {
     freeEntry: 'دخول مجاني',
     paidEntry: 'دخول مدفوع',
     privateEvent: 'فعالية خاصة',
-    visitWebsite: 'زيارة الموقع',
+
     scheduleAnnouncedSoon: 'سيتم الإعلان عن الجدول قريباً',
     participantListUpdatedSoon: 'سيتم تحديث قائمة المشاركين قريباً',
     galleryAvailableAfter: 'سيكون المعرض متاحاً بعد الفعالية',
@@ -684,7 +1060,7 @@ export const translations = {
     eventCreatedSuccess: 'تم إنشاء الفعالية بنجاح!',
     exhibitor: 'عارض',
     visitor: 'زائر',
-    organizer: 'منظم',
+
     openInGoogleMaps: 'افتح في خرائط Google',
     eventName: 'اسم الفعالية',
     status: 'الحالة',
@@ -700,10 +1076,10 @@ export const translations = {
     boothsVisited: 'الأجنحة المزارة (متوسط)',
     returnVisitors: 'الزوار العائدون',
     manageAttendees: 'إدارة الحضور وتسجيلات الفعاليات',
-    viewDetails: 'عرض التفاصيل',
+
     qrScanActivity: 'نشاط مسح QR',
     realTimeBoothEngagement: 'تفاعل الأجنحة في الوقت الفعلي',
-    booth: 'الجناح',
+
     hourlyDistribution: 'التوزيع بالساعة',
     qrScansByHour: 'مسح الأكواد حسب الساعة',
     generateDetailedReports: 'إنشاء تقارير مفصلة للفعاليات',
@@ -728,12 +1104,12 @@ export const translations = {
     boostNetworkingCapabilities: 'عزز قدراتك في التواصل',
     contacts: 'جهات اتصال',
     purchase: 'شراء',
-    save: 'توفير',
+
     scanQRCodesEarnPoints: 'امسح رموز QR واكسب نقاط',
     totalPointsEarned: 'إجمالي النقاط المكتسبة',
     qrCodeScans: 'مسح رموز QR',
     eventAttendance: 'حضور الفعاليات',
-    events: 'فعاليات',
+
     redeemPointsForRewards: 'استبدل نقاطك بجوائز رائعة',
     freeEventPass: 'تذكرة فعالية مجانية',
     vipLoungeAccess: 'وصول صالة VIP',
@@ -742,7 +1118,7 @@ export const translations = {
     locked: 'مقفل',
     points: 'نقاط',
   },
-  
+
   // Placeholder for future languages
   zh: {} as typeof translations.en,
   ru: {} as typeof translations.en,
@@ -750,9 +1126,9 @@ export const translations = {
   fr: {} as typeof translations.en,
 };
 
-export const getTranslation = (lang: Language, key: keyof typeof translations.en): string => {
-  const translation = translations[lang]?.[key] || translations.en[key];
-  return translation || key;
+export const getTranslation = (lang: Language, key: string): string => {
+  const translation = (translations[lang] as any)?.[key] || (translations.en as any)[key];
+  return typeof translation === 'string' ? translation : key;
 };
 
 export const t = getTranslation;

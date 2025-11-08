@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { LogIn, User, Phone, Mail, Lock, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Button } from './ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { toast } from 'sonner';
 import { t, Language, getDirection } from '../lib/i18n';
 import {
@@ -47,7 +46,7 @@ export function LoginDialog({
 
   const direction = getDirection(language);
 
-  const handleSendOTP = async (phone: string, isRegister: boolean = false) => {
+  const handleSendOTP = async (phone: string) => {
     if (!phone || phone.length < 10) {
       toast.error(
         language === 'ar'
@@ -345,7 +344,7 @@ export function LoginDialog({
                         toast.error(t(language, 'fillAllFields'));
                         return;
                       }
-                      handleSendOTP(registerData.phone, true);
+                      handleSendOTP(registerData.phone);
                     }}
                     className="w-full bg-primary hover:bg-primary/90"
                     disabled={isLoading}
@@ -429,7 +428,7 @@ export function LoginDialog({
 
                   <Button
                     variant="ghost"
-                    onClick={() => handleSendOTP(registerData.phone, true)}
+                    onClick={() => handleSendOTP(registerData.phone)}
                     className="w-full text-sm"
                   >
                     {language === 'ar' ? 'إعادة إرسال الرمز' : 'Resend Code'}
