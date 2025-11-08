@@ -37,7 +37,6 @@ interface VisitorDashboardProps {
 
 export function VisitorDashboard({
   language,
-  onToggleLanguage,
   onNavigateHome,
   onNavigateToEvent,
   userProfile,

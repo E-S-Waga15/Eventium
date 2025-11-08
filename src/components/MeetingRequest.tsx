@@ -49,7 +49,6 @@ export function MeetingRequest({
   language,
   recipientType = 'exhibitor',
   recipientName,
-  eventId, // eslint-disable-line @typescript-eslint/no-unused-vars
 }: MeetingRequestProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [meetingData, setMeetingData] = useState({

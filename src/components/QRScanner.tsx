@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { QrCode, Camera, CheckCircle2, XCircle, Scan } from 'lucide-react';
+import { QrCode, Camera, CheckCircle2, Scan } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Button } from './ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
