@@ -62,7 +62,6 @@ interface AdminDashboardProps {
   onNavigateHome: () => void;
   onNavigateToEvents: () => void;
   onNavigateToAdmin: () => void;
-  onNavigateToAbout: () => void;
 }
 
 export function AdminDashboard({
@@ -71,7 +70,6 @@ export function AdminDashboard({
   onNavigateHome,
   onNavigateToEvents: _onNavigateToEvents,
   onNavigateToAdmin: _onNavigateToAdmin,
-  onNavigateToAbout,
 }: AdminDashboardProps) {
   const [isCreateEventDialogOpen, setIsCreateEventDialogOpen] = useState(false);
   const [newEvent, setNewEvent] = useState({
