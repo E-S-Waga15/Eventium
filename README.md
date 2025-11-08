@@ -429,7 +429,7 @@ Modern event platforms like Eventbrite, Hopin, and regional solutions.
 
 <div align="center">
 
-**Made with ❤️ by the Eventium Team**
+**Made with ❤️ by the E.S.Waga15 **
 
 ⭐ Star us on GitHub — it helps!
 
