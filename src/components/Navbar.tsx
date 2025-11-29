@@ -67,9 +67,9 @@ export function Navbar({
             onClick={onNavigateHome}
           >
             <div className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center">
-              <img src="/src/assets/logo.svg" alt="Eventium Logo" className="w-full h-full" />
+              <img src="/src/assets/logo.png" alt="Eventium Logo" className="w-full h-full" />
             </div>
-            <img src="/src/assets/textLogo.svg" alt="Eventium" className="h-6 sm:h-7" />
+            <img src="/src/assets/textLogo.png" alt="Eventium" className="h-6 sm:h-7" />
           </motion.div>
 
           {/* Desktop Navigation */}
