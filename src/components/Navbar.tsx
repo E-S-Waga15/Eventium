@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Button } from './ui/button';
 import { motion, AnimatePresence } from 'motion/react';
 import { t, Language, getDirection } from '../lib/i18n';
+import logo from '../assets/logo.png';
+import textLogo from '../assets/textLogo.png';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -67,9 +69,9 @@ export function Navbar({
             onClick={onNavigateHome}
           >
             <div className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center">
-              <img src="/src/assets/logo.png" alt="Eventium Logo" className="w-full h-full" />
+              <img src={logo} alt="Eventium Logo" className="w-full h-full" />
             </div>
-            <img src="/src/assets/textLogo.png" alt="Eventium" className="h-6 sm:h-7" />
+            <img src={textLogo} alt="Eventium" className="h-6 sm:h-7" />
           </motion.div>
 
           {/* Desktop Navigation */}
