@@ -66,10 +66,10 @@ export function Navbar({
             className="flex items-center gap-2 cursor-pointer flex-shrink-0"
             onClick={onNavigateHome}
           >
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center">
-              <span className="text-white text-lg sm:text-xl">E</span>
+            <div className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center">
+              <img src="/src/assets/logo.svg" alt="Eventium Logo" className="w-full h-full" />
             </div>
-            <span className="text-lg sm:text-xl text-primary">Eventium</span>
+            <img src="/src/assets/textLogo.svg" alt="Eventium" className="h-6 sm:h-7" />
           </motion.div>
 
           {/* Desktop Navigation */}

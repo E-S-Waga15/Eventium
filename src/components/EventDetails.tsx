@@ -75,6 +75,8 @@ export function EventDetails({
     if (location.includes('Doha')) return [25.2854, 51.5310];
     if (location.includes('Amman')) return [31.9539, 35.9106];
     if (location.includes('Abu Dhabi')) return [24.4539, 54.3773];
+    // إحداثيات مدينة دمشق الدولية للمعارض (Damascus Fairground) على طريق المطار
+if (location.includes('Damascus')) return [33.4299, 36.3916];
     return [25.2048, 55.2708]; // Default to Dubai
   };
 
