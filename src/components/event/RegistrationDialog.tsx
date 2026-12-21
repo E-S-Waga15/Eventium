@@ -204,7 +204,7 @@ export function RegistrationDialog({
               </Button>
             </div>
             <p className="text-xs text-center text-muted-foreground">
-              {isAr ? `أُرسلت التفاصيل إلى ${ticket.email}` : `Details were sent to ${ticket.email}`}
+              {isAr ? 'تم حفظ بطاقتك على هذا الجهاز، ويمكنك تحميلها أو طباعتها في أي وقت.' : 'Your badge is saved on this device. You can download or print it any time.'}
             </p>
           </>
         ) : (
