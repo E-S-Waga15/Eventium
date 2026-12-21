@@ -1,3 +1,46 @@
+export interface EventOrganizer {
+  id: string;
+  name: string;
+  nameAr?: string;
+  logo: string;
+  website?: string;
+  description?: string;
+  descriptionAr?: string;
+  email?: string;
+  phone?: string;
+}
+
+export interface EventParticipant {
+  id: string;
+  name: string;
+  nameAr?: string;
+  logo: string;
+  booth: string;
+  description: string;
+  descriptionAr?: string;
+  type?: 'ministry' | 'company' | 'bank' | 'authority';
+}
+
+export interface EventScheduleDay {
+  date: string; // YYYY-MM-DD
+  title: string;
+  titleAr: string;
+  items: {
+    time: string;
+    activity: string;
+    activityAr: string;
+    location?: string;
+    locationAr?: string;
+  }[];
+}
+
+export interface EventFaq {
+  q: string;
+  qAr: string;
+  a: string;
+  aAr: string;
+}
+
 export interface Event {
   id: string;
   title: string;
@@ -10,12 +53,7 @@ export interface Event {
   startDate: string;
   endDate: string;
   image: string;
-  organizer: {
-    id: string;
-    name: string;
-    logo: string;
-    website?: string;
-  };
+  organizer: EventOrganizer;
   isUpcoming: boolean;
   isFeatured: boolean;
   entryType: 'free' | 'paid' | 'private';
@@ -24,14 +62,28 @@ export interface Event {
     time: string;
     activity: string;
   }[];
-  participants?: {
-    id: string;
-    name: string;
-    logo: string;
-    booth: string;
-    description: string;
-  }[];
+  participants?: EventParticipant[];
   gallery?: string[];
+
+  // تفاصيل موسّعة (اختيارية) لصفحة الفعالية
+  about?: string[];
+  aboutAr?: string[];
+  highlights?: { icon: 'flower' | 'users' | 'camera' | 'leaf' | 'award' | 'ticket'; title: string; titleAr: string; text: string; textAr: string }[];
+  stats?: { value: string; label: string; labelAr: string }[];
+  scheduleDays?: EventScheduleDay[];
+  practicalInfo?: {
+    hours: string;
+    hoursAr: string;
+    ticket: string;
+    ticketAr: string;
+    parking: string;
+    parkingAr: string;
+    accessibility: string;
+    accessibilityAr: string;
+    dressCode?: string;
+    dressCodeAr?: string;
+  };
+  faq?: EventFaq[];
 }
 
 
@@ -194,26 +246,123 @@ export const mockEvents: Event[] = [
     id: '6',
     title: 'Flowers Exhibition',
     titleAr: 'معرض الزهور',
-    description: 'An exhibition celebrating flowers, plants, gardening supplies, and floral design.',
-    descriptionAr: 'معرض يحتفي بالزهور والنباتات ومستلزمات الحدائق وتنسيق الورود.',
+    description:
+      'Two days celebrating flowers, plants and garden design: live floral art, expert workshops, nurseries, and official pavilions from ministries and leading companies.',
+    descriptionAr:
+      'يومان من الاحتفاء بالزهور والنباتات وتصميم الحدائق: فن تنسيق الزهور مباشرة، وورش خبراء، ومشاتل، وأجنحة رسمية للوزارات وكبرى الشركات.',
     category: 'agricultural',
     location: 'Damascus, Syria',
     venue: 'Damascus Fairground',
     startDate: '2026-12-28',
     endDate: '2026-12-29', // يومان
-    image: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1200&h=800&fit=crop',
+    image: '/events/flowers-exhibition/cover.jpg',
     organizer: {
       id: 'org7',
-      name: 'Flowers Exhibition Organizers',
-      logo: 'https://images.unsplash.com/photo-1518014588825-f762f0267232?w=100&h=100&fit=crop',
+      name: 'Syrian Floriculture Association',
+      nameAr: 'الجمعية السورية لتنسيق الزهور والحدائق',
+      logo: '/logos/sfa.svg',
+      website: 'https://eventium.vercel.app',
+      description:
+        'A non-profit association dedicated to promoting floriculture, landscape design and green spaces in Syria, organising yearly exhibitions and training programmes.',
+      descriptionAr:
+        'جمعية غير ربحية تُعنى بتطوير زراعة الزهور وتصميم الحدائق والمساحات الخضراء في سوريا، وتنظّم معارض سنوية وبرامج تدريبية.',
+      email: 'info@flowers-expo.example',
+      phone: '+963 11 000 0000',
     },
     isUpcoming: true,
     isFeatured: true,
     entryType: 'free',
-    targetAudience: ['Florists', 'Gardeners', 'Nurseries', 'Families'],
-    schedule: [
-      { time: '10:00 AM', activity: 'افتتاح المعرض' },
-      { time: '05:00 PM', activity: 'أوقات الزيارة ' },
+    targetAudience: ['Florists', 'Gardeners', 'Nurseries', 'Landscape Designers', 'Families'],
+    about: [
+      'Flowers Exhibition brings together growers, florists, nurseries, landscape architects and garden lovers under one roof at Damascus Fairground.',
+      'Over two days, visitors can explore hundreds of flower and plant varieties, watch live floral design demonstrations, attend hands-on workshops, and meet official pavilions from ministries and leading companies supporting the green economy.',
+      'Whether you are a professional looking for suppliers and partnerships, or a family looking for a beautiful day out, the exhibition is designed to be welcoming, educational and inspiring.',
+    ],
+    aboutAr: [
+      'يجمع معرض الزهور المزارعين وبائعي الزهور والمشاتل ومصممي الحدائق ومحبي الطبيعة تحت سقف واحد في مدينة المعارض بدمشق.',
+      'على مدى يومين، يستطيع الزوار استكشاف مئات الأصناف من الزهور والنباتات، ومتابعة عروض حيّة في تنسيق الزهور، وحضور ورش عمل تطبيقية، والتعرّف على الأجنحة الرسمية للوزارات والشركات الكبرى الداعمة للاقتصاد الأخضر.',
+      'سواء كنت محترفاً تبحث عن موردين وشراكات، أو عائلة تبحث عن يوم جميل، فقد صُمّم المعرض ليكون مرحِّباً وتثقيفياً وملهماً.',
+    ],
+    stats: [
+      { value: '2', label: 'Days', labelAr: 'يومان' },
+      { value: '10', label: 'Official pavilions', labelAr: 'أجنحة رسمية' },
+      { value: '150+', label: 'Plant varieties', labelAr: 'صنف من النباتات' },
+      { value: '6', label: 'Workshops', labelAr: 'ورش عمل' },
+    ],
+    highlights: [
+      { icon: 'flower', title: 'Live floral art', titleAr: 'فن تنسيق الزهور مباشرة', text: 'Master florists create large-scale arrangements in front of the audience.', textAr: 'يبدع كبار المنسّقين تشكيلات ضخمة أمام الجمهور.' },
+      { icon: 'users', title: 'Hands-on workshops', titleAr: 'ورش عمل تطبيقية', text: 'Bouquet making, home gardening and plant care for all ages.', textAr: 'صناعة الباقات والزراعة المنزلية والعناية بالنباتات لجميع الأعمار.' },
+      { icon: 'leaf', title: 'Nurseries & marketplace', titleAr: 'مشاتل وسوق للزهور', text: 'Buy plants, seeds, tools and gifts directly from growers.', textAr: 'اشترِ النباتات والبذور والأدوات والهدايا مباشرة من المزارعين.' },
+      { icon: 'camera', title: 'Photo gallery', titleAr: 'معرض الصور', text: 'Share your own photos from the exhibition with other visitors.', textAr: 'شارك صورك التي التقطتها في المعرض مع بقية الزوار.' },
+      { icon: 'award', title: 'Best Garden Award', titleAr: 'جائزة أجمل حديقة', text: 'Awards for the best garden design and the best floral arrangement.', textAr: 'جوائز لأفضل تصميم حديقة وأفضل تنسيق زهور.' },
+    ],
+    scheduleDays: [
+      {
+        date: '2026-12-28',
+        title: 'Day 1 · Opening & Discovery',
+        titleAr: 'اليوم الأول · الافتتاح والاكتشاف',
+        items: [
+          { time: '10:00 AM', activity: 'Doors open & visitor registration', activityAr: 'فتح الأبواب وتسجيل الزوار', location: 'Main entrance', locationAr: 'المدخل الرئيسي' },
+          { time: '11:00 AM', activity: 'Official opening ceremony and ribbon cutting', activityAr: 'حفل الافتتاح الرسمي وقص الشريط', location: 'Main hall', locationAr: 'القاعة الرئيسية' },
+          { time: '12:00 PM', activity: 'Guided tour of the official pavilions', activityAr: 'جولة إرشادية في الأجنحة الرسمية', location: 'Pavilions A & B', locationAr: 'الجناحان A و B' },
+          { time: '02:00 PM', activity: 'Workshop: Make your own bouquet', activityAr: 'ورشة: اصنع باقتك بنفسك', location: 'Workshop room 1', locationAr: 'قاعة الورش 1' },
+          { time: '04:00 PM', activity: 'Live floral design demonstration', activityAr: 'عرض حيّ لتنسيق الزهور', location: 'Main stage', locationAr: 'المسرح الرئيسي' },
+          { time: '06:00 PM', activity: 'Day 1 closing', activityAr: 'ختام اليوم الأول' },
+        ],
+      },
+      {
+        date: '2026-12-29',
+        title: 'Day 2 · Workshops & Awards',
+        titleAr: 'اليوم الثاني · الورش والجوائز',
+        items: [
+          { time: '10:00 AM', activity: 'Doors open', activityAr: 'فتح الأبواب', location: 'Main entrance', locationAr: 'المدخل الرئيسي' },
+          { time: '11:00 AM', activity: 'Workshop: Home gardening for beginners', activityAr: 'ورشة: الزراعة المنزلية للمبتدئين', location: 'Workshop room 2', locationAr: 'قاعة الورش 2' },
+          { time: '01:00 PM', activity: 'Panel: The future of floriculture in Syria', activityAr: 'جلسة حوارية: مستقبل زراعة الزهور في سوريا', location: 'Conference room', locationAr: 'قاعة المؤتمرات' },
+          { time: '03:00 PM', activity: 'Kids corner: plant a seed', activityAr: 'ركن الأطفال: ازرع بذرة', location: 'Family area', locationAr: 'ركن العائلة' },
+          { time: '05:00 PM', activity: 'Awards ceremony: Best Garden & Best Arrangement', activityAr: 'حفل الجوائز: أجمل حديقة وأفضل تنسيق', location: 'Main stage', locationAr: 'المسرح الرئيسي' },
+          { time: '06:30 PM', activity: 'Closing ceremony', activityAr: 'حفل الختام', location: 'Main stage', locationAr: 'المسرح الرئيسي' },
+        ],
+      },
+    ],
+    participants: [
+      { id: 'p1', name: 'Ministry of Agriculture and Agrarian Reform', nameAr: 'وزارة الزراعة والإصلاح الزراعي', logo: '/logos/moa.svg', booth: 'A1', type: 'ministry', description: 'Plant health services, seedlings and support programmes for growers.', descriptionAr: 'خدمات الصحة النباتية والشتول وبرامج دعم المزارعين.' },
+      { id: 'p2', name: 'Ministry of Local Administration and Environment', nameAr: 'وزارة الإدارة المحلية والبيئة', logo: '/logos/mole.svg', booth: 'A2', type: 'ministry', description: 'Green spaces, urban gardens and environmental awareness.', descriptionAr: 'المساحات الخضراء والحدائق العامة والتوعية البيئية.' },
+      { id: 'p3', name: 'Syriatel', nameAr: 'سيريتل', logo: '/logos/syriatel.svg', booth: 'A3', type: 'company', description: 'Digital services and the exhibition connectivity partner.', descriptionAr: 'الخدمات الرقمية وشريك الاتصالات للمعرض.' },
+      { id: 'p4', name: 'MTN Syria', nameAr: 'إم تي إن سوريا', logo: '/logos/mtn.svg', booth: 'A4', type: 'company', description: 'Mobile services and visitor offers during the exhibition.', descriptionAr: 'الخدمات الخلوية وعروض خاصة للزوار خلال المعرض.' },
+      { id: 'p5', name: 'Ministry of Tourism', nameAr: 'وزارة السياحة', logo: '/logos/mot.svg', booth: 'B1', type: 'ministry', description: 'Promoting garden and nature tourism destinations.', descriptionAr: 'الترويج لوجهات السياحة الطبيعية والحدائق.' },
+      { id: 'p6', name: 'Damascus Governorate', nameAr: 'محافظة دمشق', logo: '/logos/damascus.svg', booth: 'B2', type: 'authority', description: 'City parks projects and seasonal flower displays.', descriptionAr: 'مشاريع الحدائق العامة وعروض الزهور الموسمية في المدينة.' },
+      { id: 'p7', name: 'Ministry of Economy and Foreign Trade', nameAr: 'وزارة الاقتصاد والتجارة الخارجية', logo: '/logos/moe.svg', booth: 'B3', type: 'ministry', description: 'Export support for flowers and agricultural products.', descriptionAr: 'دعم تصدير الزهور والمنتجات الزراعية.' },
+      { id: 'p8', name: 'Commercial Bank of Syria', nameAr: 'المصرف التجاري السوري', logo: '/logos/cbs.svg', booth: 'B4', type: 'bank', description: 'Financing options for small growers and nurseries.', descriptionAr: 'خيارات التمويل للمزارعين الصغار والمشاتل.' },
+      { id: 'p9', name: 'Agricultural Cooperative Bank', nameAr: 'المصرف الزراعي التعاوني', logo: '/logos/acb.svg', booth: 'C1', type: 'bank', description: 'Agricultural loans and cooperative programmes.', descriptionAr: 'القروض الزراعية وبرامج التعاونيات.' },
+      { id: 'p10', name: 'Damascus Chamber of Commerce', nameAr: 'غرفة تجارة دمشق', logo: '/logos/dcc.svg', booth: 'C2', type: 'authority', description: 'Business matchmaking between growers and buyers.', descriptionAr: 'ربط المزارعين بالمشترين وفرص الأعمال.' },
+    ],
+    gallery: [
+      '/events/flowers-exhibition/gallery-1.jpg',
+      '/events/flowers-exhibition/gallery-2.jpg',
+      '/events/flowers-exhibition/gallery-3.jpg',
+      '/events/flowers-exhibition/gallery-4.jpg',
+      '/events/flowers-exhibition/gallery-5.jpg',
+      '/events/flowers-exhibition/gallery-6.jpg',
+    ],
+    practicalInfo: {
+      hours: 'Daily 10:00 AM – 7:00 PM (last entry 6:00 PM)',
+      hoursAr: 'يومياً من 10:00 ص حتى 7:00 م (آخر دخول 6:00 م)',
+      ticket: 'Free entry. Registration is required to receive your visitor badge and QR code.',
+      ticketAr: 'الدخول مجاني. التسجيل مطلوب للحصول على بطاقة الزائر ورمز QR.',
+      parking: 'Free parking at the fairground, with shuttle service from the main gate.',
+      parkingAr: 'موقف مجاني في مدينة المعارض مع خدمة نقل داخلية من البوابة الرئيسية.',
+      accessibility: 'Step-free access, wheelchair assistance and rest areas throughout.',
+      accessibilityAr: 'مداخل بدون درج، ومساعدة لذوي الإعاقة الحركية ومناطق استراحة.',
+      dressCode: 'Casual. Comfortable shoes recommended.',
+      dressCodeAr: 'ملابس عادية، ويُفضّل حذاء مريح.',
+    },
+    faq: [
+      { q: 'Is the exhibition free?', qAr: 'هل المعرض مجاني؟', a: 'Yes. Entry is free for everyone, but you need to register to get your badge and QR code.', aAr: 'نعم، الدخول مجاني للجميع، لكن عليك التسجيل للحصول على البطاقة ورمز QR.' },
+      { q: 'What should I bring?', qAr: 'ماذا أحضر معي؟', a: 'Your badge (printed or on your phone) with its QR code, and a valid ID if you register as a professional visitor.', aAr: 'بطاقتك (مطبوعة أو على هاتفك) مع رمز QR، وهوية سارية إن سجلت كزائر مهني.' },
+      { q: 'Can I buy plants at the exhibition?', qAr: 'هل يمكنني شراء النباتات من المعرض؟', a: 'Yes. Many nurseries and growers sell plants, seeds and tools directly to visitors.', aAr: 'نعم، تبيع المشاتل والمزارعون النباتات والبذور والأدوات مباشرة للزوار.' },
+      { q: 'Are children welcome?', qAr: 'هل يُسمح بدخول الأطفال؟', a: 'Absolutely. There is a dedicated kids corner and family workshops on both days.', aAr: 'بالتأكيد. يوجد ركن مخصص للأطفال وورش للعائلات في اليومين.' },
+      { q: 'Can I take photos?', qAr: 'هل يمكنني التصوير؟', a: 'Yes, personal photography is welcome. You can also share your photos in the event gallery after you visit.', aAr: 'نعم، التصوير الشخصي مرحّب به، ويمكنك مشاركة صورك في معرض صور الفعالية.' },
+      { q: 'How do I exhibit next year?', qAr: 'كيف أشارك كعارض في الدورة القادمة؟', a: 'Contact the organizer using the details in the Organizer section of this page.', aAr: 'تواصل مع المنظّم عبر البيانات الموجودة في قسم المنظّم في هذه الصفحة.' },
     ],
   },
 ];

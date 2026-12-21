@@ -10,6 +10,8 @@ import { LoginDialog } from './components/LoginDialog';
 import { Toaster } from './components/ui/sonner';
 import { Language, getDirection } from './lib/i18n';
 import { mockEvents, getEventSlug, findEventBySlug } from './lib/mockData';
+import { pageSeo, eventSeo } from './lib/seoContent';
+import { applySeo, SITE_URL } from './lib/seo';
 
 type Page = 'home' | 'visitor' | 'admin' | 'event' | 'events' | 'about';
 
@@ -34,7 +36,7 @@ function parsePath(pathname: string): { page: Page; eventId: string | null } {
 export default function App() {
   const initial = parsePath(window.location.pathname);
   const [currentPage, setCurrentPage] = useState<Page>(initial.page);
-  const [language, setLanguage] = useState<Language>('en');
+  const [language, setLanguage] = useState<Language>('ar');
   const [selectedEventId, setSelectedEventId] = useState<string | null>(initial.eventId);
   const [_isLoggedIn, setIsLoggedIn] = useState(false);
   const [isLoginDialogOpen, setIsLoginDialogOpen] = useState(false);
@@ -55,6 +57,30 @@ export default function App() {
     }
     window.scrollTo(0, 0);
   }, [currentPage, selectedEventId]);
+
+  // عنوان التاب ووصف البحث ومعاينة المشاركة لكل صفحة
+  useEffect(() => {
+    const event = mockEvents.find((e) => e.id === selectedEventId);
+    if (currentPage === 'event' && event) {
+      const { title, description } = eventSeo(event, language);
+      applySeo(
+        {
+          title,
+          description,
+          path: '/' + getEventSlug(event),
+          image: event.image.startsWith('http')
+            ? event.image
+            : event.image.startsWith('/')
+              ? SITE_URL + event.image
+              : undefined,
+        },
+        language
+      );
+    } else {
+      const page = currentPage === 'event' ? 'home' : currentPage;
+      applySeo({ ...pageSeo[page][language], path: PAGE_PATHS[page] }, language);
+    }
+  }, [currentPage, selectedEventId, language]);
 
   // زر الرجوع/التقدم في المتصفح
   useEffect(() => {

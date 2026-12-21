@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Calendar,
   MapPin,
@@ -9,26 +9,35 @@ import {
   Building2,
   ArrowLeft,
   CheckCircle2,
+  Clock,
+  Ticket,
+  Phone,
+  Mail,
+  Flower2,
+  Leaf,
+  Camera,
+  Award,
+  Search,
+  Car,
+  Accessibility,
+  Shirt,
+  Timer,
+  BadgeCheck,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Navbar } from './Navbar';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
+import { Input } from './ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 import { toast } from 'sonner';
 import { t, Language, getDirection } from '../lib/i18n';
-import { mockEvents } from '../lib/mockData';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from './ui/dialog';
-import { Input } from './ui/input';
-import { Label } from './ui/label';
+import { mockEvents, getEventSlug, Event } from '../lib/mockData';
+import { RegistrationDialog, Ticket as RegTicket, loadTicket } from './event/RegistrationDialog';
+import { ShareDialog } from './event/ShareDialog';
+import { VisitorGallery } from './event/VisitorGallery';
 import L from 'leaflet';
 
 interface EventDetailsProps {
@@ -45,6 +54,33 @@ interface EventDetailsProps {
   onLogout?: () => void;
 }
 
+const HIGHLIGHT_ICONS = { flower: Flower2, users: Users, camera: Camera, leaf: Leaf, award: Award, ticket: Ticket };
+
+const PARTICIPANT_TYPES: { id: 'all' | 'ministry' | 'company' | 'bank' | 'authority'; ar: string; en: string }[] = [
+  { id: 'all', ar: 'الكل', en: 'All' },
+  { id: 'ministry', ar: 'وزارات', en: 'Ministries' },
+  { id: 'company', ar: 'شركات', en: 'Companies' },
+  { id: 'bank', ar: 'مصارف', en: 'Banks' },
+  { id: 'authority', ar: 'هيئات', en: 'Authorities' },
+];
+
+function formatRange(event: Event, language: Language) {
+  const locale = language === 'ar' ? 'ar-u-nu-latn' : 'en-GB';
+  const start = new Date(event.startDate + 'T00:00:00');
+  const end = new Date(event.endDate + 'T00:00:00');
+  const full = (d: Date) => d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+  if (event.startDate === event.endDate) return full(start);
+  if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
+    return `${start.getDate()} – ${full(end)}`;
+  }
+  return `${full(start)} – ${full(end)}`;
+}
+
+function formatDay(dateStr: string, language: Language) {
+  const locale = language === 'ar' ? 'ar-u-nu-latn' : 'en-GB';
+  return new Date(dateStr + 'T00:00:00').toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
 export function EventDetails({
   eventId,
   language,
@@ -54,18 +90,38 @@ export function EventDetails({
   userProfile,
   onLogout,
 }: EventDetailsProps) {
+  const isAr = language === 'ar';
+  const tr = (ar: string, en: string) => (isAr ? ar : en);
+
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [isRegisterDialogOpen, setIsRegisterDialogOpen] = useState(false);
-  const [registrationData, setRegistrationData] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-  });
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [ticket, setTicket] = useState<RegTicket | null>(() => loadTicket(eventId));
+  const [dayIndex, setDayIndex] = useState(0);
+  const [participantFilter, setParticipantFilter] = useState<(typeof PARTICIPANT_TYPES)[number]['id']>('all');
+  const [participantQuery, setParticipantQuery] = useState('');
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
 
   const event = mockEvents.find((e) => e.id === eventId);
   const direction = getDirection(language);
+
+  useEffect(() => {
+    setTicket(loadTicket(eventId));
+    setDayIndex(0);
+    setParticipantFilter('all');
+    setParticipantQuery('');
+  }, [eventId]);
+
+  const filteredParticipants = useMemo(() => {
+    if (!event?.participants) return [];
+    const q = participantQuery.trim().toLowerCase();
+    return event.participants.filter((p) => {
+      if (participantFilter !== 'all' && p.type !== participantFilter) return false;
+      if (!q) return true;
+      return [p.name, p.nameAr ?? '', p.booth, p.description].some((v) => v.toLowerCase().includes(q));
+    });
+  }, [event, participantFilter, participantQuery]);
 
   // Get coordinates for major cities
   const getLocationCoordinates = (location: string): [number, number] => {
@@ -80,55 +136,9 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
     return [25.2048, 55.2708]; // Default to Dubai
   };
 
-  if (!event) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center" dir={direction}>
-        <div className="text-center">
-          <h2 className="text-2xl mb-4">{t(language, 'eventNotFound')}</h2>
-          <Button onClick={onNavigateHome}>{t(language, 'goHome')}</Button>
-        </div>
-      </div>
-    );
-  }
+  const eventUrl = event ? `${window.location.origin}/${getEventSlug(event)}` : '';
 
-  const handleBookmark = () => {
-    setIsBookmarked(!isBookmarked);
-    toast.success(isBookmarked ? t(language, 'bookmarkRemoved') : t(language, 'eventBookmarked'));
-  };
-
-  const handleShare = () => {
-    if (navigator.share) {
-      navigator.share({
-        title: event.title,
-        text: event.description,
-        url: window.location.href,
-      });
-    } else {
-      navigator.clipboard.writeText(window.location.href);
-      toast.success(t(language, 'linkCopied'));
-    }
-  };
-
-  const handleRegister = () => {
-    if (!registrationData.fullName || !registrationData.email || !registrationData.phone) {
-      toast.error(t(language, 'fillAllFields'));
-      return;
-    }
-    toast.success(t(language, 'eventRegistered'));
-    setIsRegisterDialogOpen(false);
-    setRegistrationData({ fullName: '', email: '', phone: '' });
-  };
-
-  const handleAddToCalendar = () => {
-    const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
-      event.title
-    )}&dates=${event.startDate.replace(/-/g, '')}/${event.endDate.replace(/-/g, '')}&details=${encodeURIComponent(
-      event.description
-    )}&location=${encodeURIComponent(event.venue + ', ' + event.location)}`;
-    window.open(googleCalendarUrl, '_blank');
-  };
-
-  // Initialize Leaflet map
+  // Initialize Leaflet map (قبل أي return مبكر للحفاظ على ترتيب الـ hooks)
   useEffect(() => {
     if (!event || !mapRef.current || mapInstanceRef.current) return;
 
@@ -179,6 +189,52 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
     };
   }, [event]);
 
+  if (!event) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center" dir={direction}>
+        <div className="text-center">
+          <h2 className="text-2xl mb-4">{t(language, 'eventNotFound')}</h2>
+          <Button onClick={onNavigateHome}>{t(language, 'goHome')}</Button>
+        </div>
+      </div>
+    );
+  }
+
+  const title = isAr && event.titleAr ? event.titleAr : event.title;
+  const description = isAr && event.descriptionAr ? event.descriptionAr : event.description;
+  const dates = formatRange(event, language);
+  const aboutParagraphs = (isAr ? event.aboutAr : event.about) ?? [description];
+  const organizerName = isAr && event.organizer.nameAr ? event.organizer.nameAr : event.organizer.name;
+  const organizerDescription = isAr ? event.organizer.descriptionAr : event.organizer.description;
+  const info = event.practicalInfo;
+
+  const msPerDay = 86400000;
+  const today = new Date(new Date().toDateString()).getTime();
+  const startMs = new Date(event.startDate + 'T00:00:00').getTime();
+  const endMs = new Date(event.endDate + 'T00:00:00').getTime();
+  const countdown =
+    today < startMs
+      ? tr(`يبدأ بعد ${Math.round((startMs - today) / msPerDay)} يوم`, `Starts in ${Math.round((startMs - today) / msPerDay)} days`)
+      : today <= endMs
+        ? tr('الفعالية جارية الآن', 'Happening now')
+        : tr('انتهت الفعالية', 'Event ended');
+
+  const handleBookmark = () => {
+    setIsBookmarked(!isBookmarked);
+    toast.success(isBookmarked ? t(language, 'bookmarkRemoved') : t(language, 'eventBookmarked'));
+  };
+
+  const handleAddToCalendar = () => {
+    const pad = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '');
+    const endExclusive = new Date(endMs + msPerDay); // نهاية الحدث في تقويم جوجل حصرية
+    const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
+      title
+    )}&dates=${event.startDate.replace(/-/g, '')}/${pad(endExclusive)}&details=${encodeURIComponent(
+      description + '\n' + eventUrl
+    )}&location=${encodeURIComponent(event.venue + ', ' + event.location)}`;
+    window.open(googleCalendarUrl, '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <div className="min-h-screen bg-background" dir={direction}>
       <Navbar
@@ -195,250 +251,380 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
 
       {/* Hero Section */}
       <section
-        className="relative h-[400px] bg-cover bg-center"
+        className="relative min-h-[420px] bg-cover bg-center"
         style={{ backgroundImage: `url(${event.image})` }}
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/30" />
-        <div className="relative h-full container mx-auto px-4 flex flex-col justify-end pb-12">
+        <div className="relative container mx-auto px-4 flex flex-col justify-end min-h-[420px] pb-10 pt-8">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}>
-            <Button
-              variant="ghost"
-              onClick={onNavigateHome}
-              className="text-white hover:bg-white/10 mb-4"
-            >
-              <ArrowLeft className={`w-4 h-4 ${language === 'ar' ? 'ml-2 rotate-180' : 'mr-2'}`} />
+            <Button variant="ghost" onClick={onNavigateHome} className="text-white hover:bg-white/10 mb-4">
+              <ArrowLeft className={`w-4 h-4 ${isAr ? 'ml-2 rotate-180' : 'mr-2'}`} />
               {t(language, 'back')}
             </Button>
             <div className="flex flex-wrap gap-2 mb-4">
               <Badge className="bg-accent text-accent-foreground">
                 {event.entryType === 'free' ? t(language, 'freeEntry') : event.entryType === 'paid' ? t(language, 'paidEntry') : t(language, 'privateEvent')}
               </Badge>
-              {event.isFeatured && (
-                <Badge className="bg-primary text-white">{t(language, 'featured')}</Badge>
-              )}
+              {event.isFeatured && <Badge className="bg-primary text-white">{t(language, 'featured')}</Badge>}
+              <Badge variant="outline" className="border-white/60 text-white">
+                <Timer className={`w-3 h-3 ${isAr ? 'ml-1' : 'mr-1'}`} />
+                {countdown}
+              </Badge>
             </div>
-            <h1 className="text-4xl md:text-5xl text-white mb-4">
-              {language === 'ar' && event.titleAr ? event.titleAr : event.title}
-            </h1>
-            <p className="text-xl text-white/90 max-w-3xl">
-              {language === 'ar' && event.descriptionAr ? event.descriptionAr : event.description}
-            </p>
+            <h1 className="text-4xl md:text-5xl text-white mb-3">{title}</h1>
+            <p className="text-lg md:text-xl text-white/90 max-w-3xl mb-5">{description}</p>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-white/90 text-sm md:text-base">
+              <span className="flex items-center gap-2"><Calendar className="w-4 h-4" />{dates}</span>
+              <span className="flex items-center gap-2"><MapPin className="w-4 h-4" />{event.venue}، {event.location}</span>
+              {info && <span className="flex items-center gap-2"><Clock className="w-4 h-4" />{isAr ? info.hoursAr : info.hours}</span>}
+            </div>
           </motion.div>
         </div>
       </section>
 
-      <div className="container mx-auto px-4 py-12">
+      {/* Stats strip */}
+      {event.stats && (
+        <section className="border-b bg-white">
+          <div className="container mx-auto px-4 py-5 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+            {event.stats.map((s) => (
+              <div key={s.label}>
+                <p className="text-3xl text-primary">{s.value}</p>
+                <p className="text-sm text-muted-foreground">{isAr ? s.labelAr : s.label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="container mx-auto px-4 py-10">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Event Info */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <Card>
-                <CardHeader>
-                  <CardTitle>{t(language, 'eventDetails')}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                        <Calendar className="w-5 h-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">{t(language, 'date')}</p>
-                        <p className="">
-                          {new Date(event.startDate).toLocaleDateString()} - {new Date(event.endDate).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </div>
+          <div className="lg:col-span-2">
+            <Tabs defaultValue="overview" className="w-full" dir={direction}>
+              <TabsList className="grid w-full grid-cols-5 gap-1 h-auto">
+                <TabsTrigger value="overview" className="text-xs sm:text-sm px-1 py-2">{tr('نظرة عامة', 'Overview')}</TabsTrigger>
+                <TabsTrigger value="schedule" className="text-xs sm:text-sm px-1 py-2">{t(language, 'schedule')}</TabsTrigger>
+                <TabsTrigger value="participants" className="text-xs sm:text-sm px-1 py-2">{tr('العارضون', 'Exhibitors')}</TabsTrigger>
+                <TabsTrigger value="gallery" className="text-xs sm:text-sm px-1 py-2">{tr('الصور', 'Photos')}</TabsTrigger>
+                <TabsTrigger value="info" className="text-xs sm:text-sm px-1 py-2">{tr('معلومات', 'Info & FAQ')}</TabsTrigger>
+              </TabsList>
 
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                        <MapPin className="w-5 h-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">{t(language, 'venue')}</p>
-                        <p className="">{event.venue}</p>
-                        <p className="text-sm text-muted-foreground">{event.location}</p>
-                      </div>
-                    </div>
+              {/* نظرة عامة */}
+              <TabsContent value="overview" className="space-y-6 mt-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{tr('عن الفعالية', 'About the event')}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3 leading-relaxed text-muted-foreground">
+                    {aboutParagraphs.map((para, i) => (
+                      <p key={i}>{para}</p>
+                    ))}
+                  </CardContent>
+                </Card>
 
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                        <Building2 className="w-5 h-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">{t(language, 'organizer')}</p>
-                        <p className="">{event.organizer.name}</p>
-                        {event.organizer.website && (
-                          <a
-                            href={event.organizer.website}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-primary hover:underline flex items-center gap-1"
-                          >
-                            {t(language, 'visitWebsite')}
-                            <ExternalLink className={`w-3 h-3 ${language === 'ar' ? 'mr-1' : 'ml-1'}`} />
-                          </a>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                        <Users className="w-5 h-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">{t(language, 'targetAudience')}</p>
-                        <p className="">{event.targetAudience?.join(', ') || t(language, 'allCategories')}</p>
-                      </div>
+                {event.highlights && (
+                  <div>
+                    <h3 className="text-xl mb-4">{tr('أبرز ما ينتظرك', 'Event highlights')}</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {event.highlights.map((h) => {
+                        const Icon = HIGHLIGHT_ICONS[h.icon];
+                        return (
+                          <Card key={h.title}>
+                            <CardContent className="pt-6 flex gap-4">
+                              <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                <Icon className="w-5 h-5 text-primary" />
+                              </div>
+                              <div>
+                                <h4 className="mb-1">{isAr ? h.titleAr : h.title}</h4>
+                                <p className="text-sm text-muted-foreground">{isAr ? h.textAr : h.text}</p>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+                )}
 
-            {/* Tabs for Schedule, Participants, Gallery */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-            >
-              <Tabs defaultValue="schedule" className="w-full" dir={direction}>
-                <TabsList className="grid w-full grid-cols-3 gap-1">
-                  <TabsTrigger value="schedule" className="text-xs sm:text-sm">{t(language, 'schedule')}</TabsTrigger>
-                  <TabsTrigger value="participants" className="text-xs sm:text-sm">{t(language, 'participants')}</TabsTrigger>
-                  <TabsTrigger value="gallery" className="text-xs sm:text-sm">{t(language, 'gallery')}</TabsTrigger>
-                </TabsList>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{t(language, 'eventDetails')}</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                          <Calendar className="w-5 h-5 text-primary" />
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">{t(language, 'date')}</p>
+                          <p>{dates}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                          <MapPin className="w-5 h-5 text-primary" />
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">{t(language, 'venue')}</p>
+                          <p>{event.venue}</p>
+                          <p className="text-sm text-muted-foreground">{event.location}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                          <Building2 className="w-5 h-5 text-primary" />
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">{t(language, 'organizer')}</p>
+                          <p>{organizerName}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                          <Users className="w-5 h-5 text-primary" />
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">{t(language, 'targetAudience')}</p>
+                          <p>{event.targetAudience?.join('، ') || t(language, 'allCategories')}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
 
-                <TabsContent value="schedule">
-                  <Card>
-                    <CardContent className="pt-6">
-                      {event.schedule && event.schedule.length > 0 ? (
-                        <div className="space-y-4">
-                          {event.schedule.map((item, index) => (
-                            <div key={index} className="flex gap-4 items-start">
-                              <div className="w-24 flex-shrink-0">
-                                <Badge variant="outline">{item.time}</Badge>
-                              </div>
-                              <div className="flex-1">
-                                <p className="">{item.activity}</p>
-                              </div>
-                            </div>
+              {/* البرنامج */}
+              <TabsContent value="schedule" className="mt-6">
+                <Card>
+                  <CardContent className="pt-6">
+                    {event.scheduleDays && event.scheduleDays.length > 0 ? (
+                      <div className="space-y-5">
+                        <div className="flex gap-2 flex-wrap">
+                          {event.scheduleDays.map((d, i) => (
+                            <Button
+                              key={d.date}
+                              variant={i === dayIndex ? 'default' : 'outline'}
+                              onClick={() => setDayIndex(i)}
+                              className={i === dayIndex ? 'bg-primary hover:bg-primary/90' : ''}
+                            >
+                              {formatDay(d.date, language)}
+                            </Button>
                           ))}
                         </div>
-                      ) : (
-                        <p className="text-center text-muted-foreground py-8">
-                          {t(language, 'scheduleAnnouncedSoon')}
-                        </p>
-                      )}
-                    </CardContent>
-                  </Card>
-                </TabsContent>
+                        <h3 className="text-lg">{isAr ? event.scheduleDays[dayIndex].titleAr : event.scheduleDays[dayIndex].title}</h3>
+                        <ol className="relative border-s-2 border-primary/20 ms-2 space-y-6">
+                          {event.scheduleDays[dayIndex].items.map((item, i) => (
+                            <li key={i} className="ms-6 relative">
+                              <span className="absolute -start-[34px] top-1 w-4 h-4 rounded-full bg-primary border-4 border-background" />
+                              <Badge variant="outline" className="mb-1">{item.time}</Badge>
+                              <p>{isAr ? item.activityAr : item.activity}</p>
+                              {(item.location || item.locationAr) && (
+                                <p className="text-sm text-muted-foreground flex items-center gap-1 mt-0.5">
+                                  <MapPin className="w-3 h-3" />
+                                  {isAr ? item.locationAr : item.location}
+                                </p>
+                              )}
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    ) : event.schedule && event.schedule.length > 0 ? (
+                      <div className="space-y-4">
+                        {event.schedule.map((item, index) => (
+                          <div key={index} className="flex gap-4 items-start">
+                            <div className="w-24 flex-shrink-0">
+                              <Badge variant="outline">{item.time}</Badge>
+                            </div>
+                            <div className="flex-1">
+                              <p>{item.activity}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-center text-muted-foreground py-8">{t(language, 'scheduleAnnouncedSoon')}</p>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
 
-                <TabsContent value="participants">
-                  <Card>
-                    <CardContent className="pt-6">
-                      {event.participants && event.participants.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {event.participants.map((participant) => (
-                            <div
-                              key={participant.id}
-                              className="flex gap-4 p-4 border rounded-lg hover:shadow-md transition-shadow"
+              {/* العارضون */}
+              <TabsContent value="participants" className="mt-6">
+                <Card>
+                  <CardContent className="pt-6">
+                    {event.participants && event.participants.length > 0 ? (
+                      <div className="space-y-4">
+                        <div className="flex flex-col sm:flex-row gap-3">
+                          <div className="relative flex-1">
+                            <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3 text-muted-foreground" />
+                            <Input
+                              value={participantQuery}
+                              onChange={(e) => setParticipantQuery(e.target.value)}
+                              placeholder={tr('ابحث باسم الجهة أو رقم الجناح (مثل A3)', 'Search by name or booth number (e.g. A3)')}
+                              className="ps-9"
+                            />
+                          </div>
+                        </div>
+                        <div className="flex gap-2 flex-wrap">
+                          {PARTICIPANT_TYPES.map((pt) => (
+                            <Button
+                              key={pt.id}
+                              size="sm"
+                              variant={participantFilter === pt.id ? 'default' : 'outline'}
+                              className={participantFilter === pt.id ? 'bg-primary hover:bg-primary/90' : ''}
+                              onClick={() => setParticipantFilter(pt.id)}
                             >
-                              <div
-                                className="w-16 h-16 rounded-lg bg-cover bg-center flex-shrink-0"
-                                style={{ backgroundImage: `url(${participant.logo})` }}
+                              {isAr ? pt.ar : pt.en}
+                            </Button>
+                          ))}
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          {tr(`${filteredParticipants.length} من ${event.participants.length} جهة`, `${filteredParticipants.length} of ${event.participants.length} exhibitors`)}
+                        </p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {filteredParticipants.map((participant) => (
+                            <div key={participant.id} className="flex gap-4 p-4 border rounded-xl hover:shadow-md transition-shadow bg-white">
+                              <img
+                                src={participant.logo}
+                                alt={isAr && participant.nameAr ? participant.nameAr : participant.name}
+                                loading="lazy"
+                                className="w-16 h-16 rounded-xl flex-shrink-0 object-cover"
                               />
                               <div className="flex-1 min-w-0">
-                                <h4 className="mb-1 truncate">{participant.name}</h4>
-                                <p className="text-sm text-muted-foreground mb-1">
-                                  {t(language, 'booth')}: {participant.booth}
-                                </p>
-                                <p className="text-sm text-muted-foreground line-clamp-2">
-                                  {participant.description}
+                                <div className="flex items-start justify-between gap-2 mb-1">
+                                  <h4 className="leading-snug">{isAr && participant.nameAr ? participant.nameAr : participant.name}</h4>
+                                  <Badge className="bg-primary text-white flex-shrink-0">{participant.booth}</Badge>
+                                </div>
+                                <p className="text-sm text-muted-foreground">
+                                  {isAr && participant.descriptionAr ? participant.descriptionAr : participant.description}
                                 </p>
                               </div>
                             </div>
                           ))}
                         </div>
-                      ) : (
-                        <p className="text-center text-muted-foreground py-8">
-                          {t(language, 'participantListUpdatedSoon')}
-                        </p>
-                      )}
-                    </CardContent>
-                  </Card>
-                </TabsContent>
+                        {filteredParticipants.length === 0 && (
+                          <p className="text-center text-muted-foreground py-6">{tr('لا توجد نتائج مطابقة', 'No matching exhibitors')}</p>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-center text-muted-foreground py-8">{t(language, 'participantListUpdatedSoon')}</p>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
 
-                <TabsContent value="gallery">
+              {/* الصور */}
+              <TabsContent value="gallery" className="mt-6">
+                <Card>
+                  <CardContent className="pt-6">
+                    <VisitorGallery
+                      eventId={event.id}
+                      images={event.gallery ?? []}
+                      language={language}
+                      defaultAuthor={ticket?.fullName ?? userProfile?.name ?? ''}
+                    />
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              {/* معلومات + أسئلة شائعة */}
+              <TabsContent value="info" className="space-y-6 mt-6">
+                {info && (
                   <Card>
-                    <CardContent className="pt-6">
-                      {event.gallery && event.gallery.length > 0 ? (
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                          {event.gallery.map((image, index) => (
-                            <div
-                              key={index}
-                              className="aspect-video bg-cover bg-center rounded-lg hover:scale-105 transition-transform cursor-pointer"
-                              style={{ backgroundImage: `url(${image})` }}
-                            />
-                          ))}
+                    <CardHeader>
+                      <CardTitle>{tr('معلومات الزيارة', 'Visitor information')}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      {[
+                        { icon: Clock, label: tr('ساعات العمل', 'Opening hours'), value: isAr ? info.hoursAr : info.hours },
+                        { icon: Ticket, label: tr('التذاكر والدخول', 'Tickets & entry'), value: isAr ? info.ticketAr : info.ticket },
+                        { icon: Car, label: tr('المواقف والمواصلات', 'Parking & transport'), value: isAr ? info.parkingAr : info.parking },
+                        { icon: Accessibility, label: tr('سهولة الوصول', 'Accessibility'), value: isAr ? info.accessibilityAr : info.accessibility },
+                        ...(info.dressCode ? [{ icon: Shirt, label: tr('الملابس', 'Dress code'), value: isAr ? info.dressCodeAr ?? '' : info.dressCode }] : []),
+                      ].map((row) => (
+                        <div key={row.label} className="flex items-start gap-3">
+                          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                            <row.icon className="w-5 h-5 text-primary" />
+                          </div>
+                          <div>
+                            <p className="text-sm text-muted-foreground">{row.label}</p>
+                            <p>{row.value}</p>
+                          </div>
                         </div>
-                      ) : (
-                        <p className="text-center text-muted-foreground py-8">
-                          {t(language, 'galleryAvailableAfter')}
-                        </p>
-                      )}
+                      ))}
                     </CardContent>
                   </Card>
-                </TabsContent>
-              </Tabs>
-            </motion.div>
+                )}
+
+                {event.faq && event.faq.length > 0 && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>{tr('الأسئلة الشائعة', 'Frequently asked questions')}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <Accordion type="single" collapsible>
+                        {event.faq.map((f, i) => (
+                          <AccordionItem key={i} value={`faq-${i}`}>
+                            <AccordionTrigger className="text-start">{isAr ? f.qAr : f.q}</AccordionTrigger>
+                            <AccordionContent className="text-muted-foreground">{isAr ? f.aAr : f.a}</AccordionContent>
+                          </AccordionItem>
+                        ))}
+                      </Accordion>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {!info && !event.faq && (
+                  <p className="text-center text-muted-foreground py-8">{tr('ستُضاف المعلومات قريباً', 'Information will be added soon')}</p>
+                )}
+              </TabsContent>
+            </Tabs>
           </div>
 
           {/* Sidebar */}
           <div className="lg:col-span-1">
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="sticky top-24 space-y-4"
-            >
+            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="sticky top-24 space-y-4">
               {/* Registration Card */}
               <Card className="border-primary/20">
                 <CardContent className="pt-6 space-y-3">
-                  <Button
-                    onClick={() => setIsRegisterDialogOpen(true)}
-                    size="lg"
-                    className="w-full bg-primary hover:bg-primary/90"
-                  >
-                    <CheckCircle2 className={`w-5 h-5 ${language === 'ar' ? 'ml-2' : 'mr-2'}`} />
-                    {t(language, 'registerNow')}
-                  </Button>
+                  <div className="text-center pb-1">
+                    <p className="text-2xl text-primary">
+                      {event.entryType === 'free' ? t(language, 'freeEntry') : event.entryType === 'paid' ? t(language, 'paidEntry') : t(language, 'privateEvent')}
+                    </p>
+                    <p className="text-sm text-muted-foreground">{dates}</p>
+                  </div>
 
-                  <Button
-                    onClick={handleAddToCalendar}
-                    variant="outline"
-                    size="lg"
-                    className="w-full"
-                  >
-                    <Calendar className={`w-5 h-5 ${language === 'ar' ? 'ml-2' : 'mr-2'}`} />
+                  {ticket ? (
+                    <>
+                      <div className="flex items-center gap-2 rounded-lg bg-primary/10 text-primary px-3 py-2 text-sm">
+                        <BadgeCheck className="w-4 h-4 flex-shrink-0" />
+                        <span className="truncate">{tr(`أنت مسجّل: ${ticket.fullName}`, `Registered: ${ticket.fullName}`)}</span>
+                      </div>
+                      <Button onClick={() => setIsRegisterDialogOpen(true)} size="lg" className="w-full bg-primary hover:bg-primary/90">
+                        <Ticket className={`w-5 h-5 ${isAr ? 'ml-2' : 'mr-2'}`} />
+                        {tr('عرض بطاقتي', 'View my badge')}
+                      </Button>
+                    </>
+                  ) : (
+                    <Button onClick={() => setIsRegisterDialogOpen(true)} size="lg" className="w-full bg-primary hover:bg-primary/90">
+                      <CheckCircle2 className={`w-5 h-5 ${isAr ? 'ml-2' : 'mr-2'}`} />
+                      {t(language, 'registerNow')}
+                    </Button>
+                  )}
+
+                  <Button onClick={handleAddToCalendar} variant="outline" size="lg" className="w-full">
+                    <Calendar className={`w-5 h-5 ${isAr ? 'ml-2' : 'mr-2'}`} />
                     {t(language, 'addToCalendar')}
                   </Button>
 
                   <div className="flex gap-2">
-                    <Button
-                      onClick={handleBookmark}
-                      variant="outline"
-                      className="flex-1"
-                    >
-                      <Bookmark
-                        className={`w-5 h-5 ${isBookmarked ? 'fill-primary' : ''}`}
-                      />
+                    <Button onClick={handleBookmark} variant="outline" className="flex-1" aria-label={tr('حفظ', 'Save')}>
+                      <Bookmark className={`w-5 h-5 ${isBookmarked ? 'fill-primary' : ''}`} />
                     </Button>
-                    <Button onClick={handleShare} variant="outline" className="flex-1">
-                      <Share2 className="w-5 h-5" />
+                    <Button onClick={() => setIsShareOpen(true)} variant="outline" className="flex-[3]">
+                      <Share2 className={`w-5 h-5 ${isAr ? 'ml-2' : 'mr-2'}`} />
+                      {tr('شارك مع الزوار', 'Share with visitors')}
                     </Button>
                   </div>
                 </CardContent>
@@ -451,24 +637,38 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <div
-                      className="w-16 h-16 rounded-lg bg-cover bg-center"
-                      style={{ backgroundImage: `url(${event.organizer.logo})` }}
+                    <img
+                      src={event.organizer.logo}
+                      alt={organizerName}
+                      className="w-16 h-16 rounded-xl object-cover border bg-white flex-shrink-0"
                     />
-                    <div>
-                      <h4 className="">{event.organizer.name}</h4>
-                      {event.organizer.website && (
-                        <a
-                            href={event.organizer.website}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-primary hover:underline flex items-center gap-1"
-                          >
-                            {t(language, 'visitWebsite')}
-                            <ExternalLink className={`w-3 h-3 ${language === 'ar' ? 'mr-1' : 'ml-1'}`} />
-                          </a>
-                      )}
-                    </div>
+                    <h4 className="leading-snug">{organizerName}</h4>
+                  </div>
+                  {organizerDescription && <p className="text-sm text-muted-foreground">{organizerDescription}</p>}
+                  <div className="space-y-2 text-sm">
+                    {event.organizer.email && (
+                      <a href={`mailto:${event.organizer.email}`} className="flex items-center gap-2 text-primary hover:underline" dir="ltr">
+                        <Mail className="w-4 h-4" />
+                        {event.organizer.email}
+                      </a>
+                    )}
+                    {event.organizer.phone && (
+                      <a href={`tel:${event.organizer.phone.replace(/\s/g, '')}`} className="flex items-center gap-2 text-primary hover:underline" dir="ltr">
+                        <Phone className="w-4 h-4" />
+                        {event.organizer.phone}
+                      </a>
+                    )}
+                    {event.organizer.website && (
+                      <a
+                        href={event.organizer.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 text-primary hover:underline"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                        {t(language, 'visitWebsite')}
+                      </a>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -523,10 +723,10 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
                     size="sm"
                     onClick={() => {
                       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.venue + ', ' + event.location)}`;
-                      window.open(mapsUrl, '_blank');
+                      window.open(mapsUrl, '_blank', 'noopener,noreferrer');
                     }}
                   >
-                    <MapPin className={`w-4 h-4 ${language === 'ar' ? 'ml-2' : 'mr-2'}`} />
+                    <MapPin className={`w-4 h-4 ${isAr ? 'ml-2' : 'mr-2'}`} />
                     {t(language, 'openInGoogleMaps')}
                   </Button>
                 </CardContent>
@@ -536,64 +736,30 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
         </div>
       </div>
 
-      {/* Registration Dialog */}
-      <Dialog open={isRegisterDialogOpen} onOpenChange={setIsRegisterDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t(language, 'register')} - {event.title}</DialogTitle>
-            <DialogDescription>
-              {t(language, 'pleaseFillDetails')}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="fullName" className="mb-3">{t(language, 'fullName')}</Label>
-              <Input
-                id="fullName"
-                value={registrationData.fullName}
-                onChange={(e) =>
-                  setRegistrationData({ ...registrationData, fullName: e.target.value })
-                }
-                placeholder={t(language, 'fullName')}
-              />
-            </div>
-            <div>
-              <Label htmlFor="email" className="mb-3">{t(language, 'email')}</Label>
-              <Input
-                id="email"
-                type="email"
-                value={registrationData.email}
-                onChange={(e) =>
-                  setRegistrationData({ ...registrationData, email: e.target.value })
-                }
-                placeholder={t(language, 'email')}
-                className="dir-ltr"
-              />
-            </div>
-            <div>
-              <Label htmlFor="phone" className="mb-3">{t(language, 'phone')}</Label>
-              <Input
-                id="phone"
-                type="tel"
-                value={registrationData.phone}
-                onChange={(e) =>
-                  setRegistrationData({ ...registrationData, phone: e.target.value })
-                }
-                placeholder={t(language, 'phone')}
-                className="dir-ltr"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsRegisterDialogOpen(false)}>
-              {t(language, 'cancel')}
-            </Button>
-            <Button onClick={handleRegister} className="bg-primary hover:bg-primary/90">
-              {t(language, 'submit')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <RegistrationDialog
+        open={isRegisterDialogOpen}
+        onOpenChange={setIsRegisterDialogOpen}
+        language={language}
+        eventId={event.id}
+        eventTitle={title}
+        eventDates={dates}
+        venue={event.venue}
+        eventUrl={eventUrl}
+        defaultName={userProfile?.name}
+        defaultEmail={userProfile?.email}
+        onRegistered={setTicket}
+        onAddToCalendar={handleAddToCalendar}
+      />
+
+      <ShareDialog
+        open={isShareOpen}
+        onOpenChange={setIsShareOpen}
+        language={language}
+        eventTitle={title}
+        eventDates={dates}
+        venue={event.venue}
+        url={eventUrl}
+      />
     </div>
   );
 }
