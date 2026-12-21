@@ -216,8 +216,10 @@ export const mockEvents: Event[] = [
       { time: '05:00 PM', activity: 'أوقات الزيارة ' },
     ],
   },
+];
+
 // الأحدث أولاً (حسب تاريخ البداية)
-].sort((a, b) => b.startDate.localeCompare(a.startDate));
+mockEvents.sort((a, b) => b.startDate.localeCompare(a.startDate));
 
 // رابط الفعالية: الاسم الإنكليزي بصيغة slug، مثل: flowers-exhibition
 export const getEventSlug = (event: Pick<Event, 'title'>): string =>
