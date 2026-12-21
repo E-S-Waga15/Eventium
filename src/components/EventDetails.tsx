@@ -489,7 +489,7 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
                                 src={participant.logo}
                                 alt={isAr && participant.nameAr ? participant.nameAr : participant.name}
                                 loading="lazy"
-                                className="w-16 h-16 rounded-xl flex-shrink-0 object-cover"
+                                className="w-16 h-16 rounded-xl flex-shrink-0 object-contain bg-white border p-1.5"
                               />
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-start justify-between gap-2 mb-1">
