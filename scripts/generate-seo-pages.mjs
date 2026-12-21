@@ -1,10 +1,10 @@
 // يعمل بعد vite build: ينشئ dist/<slug>/index.html لكل فعالية بوسوم SEO والمعاينة الصحيحة
 // (برامج المشاركة مثل واتساب وفيسبوك لا تنفّذ جافاسكربت، لذلك يجب أن تكون الوسوم في HTML نفسه)
-import { build } from 'esbuild';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = resolve(import.meta.dirname, '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = resolve(root, 'dist');
 const SITE_URL = (
   process.env.SITE_URL ||
@@ -15,6 +15,7 @@ const SITE_URL = (
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 async function main() {
+  const { build } = await import('esbuild');
   const out = await build({
     stdin: {
       contents: `export * from './src/lib/mockData'; export * from './src/lib/seoContent';`,

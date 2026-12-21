@@ -61,8 +61,9 @@ export default function App() {
   // عنوان التاب ووصف البحث ومعاينة المشاركة لكل صفحة
   useEffect(() => {
     const event = mockEvents.find((e) => e.id === selectedEventId);
+    const seoLang = language === 'ar' ? 'ar' : 'en'; // نصوص SEO متوفرة بالعربية والإنكليزية
     if (currentPage === 'event' && event) {
-      const { title, description } = eventSeo(event, language);
+      const { title, description } = eventSeo(event, seoLang);
       applySeo(
         {
           title,
@@ -78,7 +79,7 @@ export default function App() {
       );
     } else {
       const page = currentPage === 'event' ? 'home' : currentPage;
-      applySeo({ ...pageSeo[page][language], path: PAGE_PATHS[page] }, language);
+      applySeo({ ...pageSeo[page][seoLang], path: PAGE_PATHS[page] }, language);
     }
   }, [currentPage, selectedEventId, language]);
 
