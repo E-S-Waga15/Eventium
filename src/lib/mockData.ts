@@ -208,7 +208,7 @@ export const mockEvents: Event[] = [
       logo: 'https://images.unsplash.com/photo-1518014588825-f762f0267232?w=100&h=100&fit=crop',
     },
     isUpcoming: true,
-    isFeatured: false,
+    isFeatured: true,
     entryType: 'free',
     targetAudience: ['Florists', 'Gardeners', 'Nurseries', 'Families'],
     schedule: [
@@ -216,7 +216,18 @@ export const mockEvents: Event[] = [
       { time: '05:00 PM', activity: 'أوقات الزيارة ' },
     ],
   },
-];
+// الأحدث أولاً (حسب تاريخ البداية)
+].sort((a, b) => b.startDate.localeCompare(a.startDate));
+
+// رابط الفعالية: الاسم الإنكليزي بصيغة slug، مثل: flowers-exhibition
+export const getEventSlug = (event: Pick<Event, 'title'>): string =>
+  event.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+export const findEventBySlug = (slug: string): Event | undefined =>
+  mockEvents.find((e) => getEventSlug(e) === slug);
 
 export interface SubscriptionPlan {
   id: string;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HomePage } from './components/HomePage';
 import { VisitorDashboard } from './components/VisitorDashboard';
 import { AdminDashboard } from './components/AdminDashboard';
@@ -9,13 +9,33 @@ import { ChatBot } from './components/ChatBot';
 import { LoginDialog } from './components/LoginDialog';
 import { Toaster } from './components/ui/sonner';
 import { Language, getDirection } from './lib/i18n';
+import { mockEvents, getEventSlug, findEventBySlug } from './lib/mockData';
 
 type Page = 'home' | 'visitor' | 'admin' | 'event' | 'events' | 'about';
 
+const PAGE_PATHS: Record<Exclude<Page, 'event'>, string> = {
+  home: '/',
+  events: '/events',
+  about: '/about',
+  admin: '/admin',
+  visitor: '/visitor',
+};
+
+// تحويل الرابط الحالي إلى صفحة (وفعالية إن وُجدت)
+function parsePath(pathname: string): { page: Page; eventId: string | null } {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  const entry = Object.entries(PAGE_PATHS).find(([, path]) => path === clean);
+  if (entry) return { page: entry[0] as Page, eventId: null };
+  const event = findEventBySlug(clean.slice(1));
+  if (event) return { page: 'event', eventId: event.id };
+  return { page: 'home', eventId: null };
+}
+
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<Page>('home');
+  const initial = parsePath(window.location.pathname);
+  const [currentPage, setCurrentPage] = useState<Page>(initial.page);
   const [language, setLanguage] = useState<Language>('en');
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(initial.eventId);
   const [_isLoggedIn, setIsLoggedIn] = useState(false);
   const [isLoginDialogOpen, setIsLoginDialogOpen] = useState(false);
   const [userProfile, setUserProfile] = useState<{
@@ -24,6 +44,28 @@ export default function App() {
     phone?: string;
     avatar?: string;
   } | null>(null);
+
+  // مزامنة الرابط مع الصفحة الحالية
+  useEffect(() => {
+    const event = mockEvents.find((e) => e.id === selectedEventId);
+    const path =
+      currentPage === 'event' && event ? '/' + getEventSlug(event) : PAGE_PATHS[currentPage as Exclude<Page, 'event'>] ?? '/';
+    if (window.location.pathname !== path) {
+      window.history.pushState(null, '', path);
+    }
+    window.scrollTo(0, 0);
+  }, [currentPage, selectedEventId]);
+
+  // زر الرجوع/التقدم في المتصفح
+  useEffect(() => {
+    const onPopState = () => {
+      const { page, eventId } = parsePath(window.location.pathname);
+      setSelectedEventId(eventId);
+      setCurrentPage(page);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const toggleLanguage = () => {
     setLanguage((prev) => (prev === 'ar' ? 'en' : 'ar'));
