@@ -23,6 +23,13 @@ import {
   Shirt,
   Timer,
   BadgeCheck,
+  Info,
+  CalendarDays,
+  Store,
+  Images,
+  CircleHelp,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Navbar } from './Navbar';
@@ -64,6 +71,9 @@ const PARTICIPANT_TYPES: { id: 'all' | 'ministry' | 'company' | 'bank' | 'author
   { id: 'authority', ar: 'هيئات', en: 'Authorities' },
 ];
 
+type TabId = 'overview' | 'schedule' | 'participants' | 'gallery' | 'info';
+const TAB_IDS: TabId[] = ['overview', 'schedule', 'participants', 'gallery', 'info'];
+
 function formatRange(event: Event, language: Language) {
   const locale = language === 'ar' ? 'ar-u-nu-latn' : 'en-GB';
   const start = new Date(event.startDate + 'T00:00:00');
@@ -100,6 +110,11 @@ export function EventDetails({
   const [dayIndex, setDayIndex] = useState(0);
   const [participantFilter, setParticipantFilter] = useState<(typeof PARTICIPANT_TYPES)[number]['id']>('all');
   const [participantQuery, setParticipantQuery] = useState('');
+  const [activeTab, setActiveTab] = useState<TabId>(() => {
+    const h = typeof window !== 'undefined' ? window.location.hash.slice(1) : '';
+    return (TAB_IDS as string[]).includes(h) ? (h as TabId) : 'overview';
+  });
+  const tabsRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
 
@@ -108,10 +123,42 @@ export function EventDetails({
 
   useEffect(() => {
     setTicket(loadTicket(eventId));
+    setActiveTab('overview');
     setDayIndex(0);
     setParticipantFilter('all');
     setParticipantQuery('');
   }, [eventId]);
+
+  // الانتقال بين الأقسام: يحدّث الرابط (#participants) ويمرّر الصفحة عند الحاجة
+  const changeTab = (id: TabId, force = false) => {
+    setActiveTab(id);
+    try {
+      window.history.replaceState(null, '', window.location.pathname + (id === 'overview' ? '' : `#${id}`));
+    } catch {
+      /* تجاهل */
+    }
+    requestAnimationFrame(() => {
+      document
+        .querySelector(`[data-tab="${id}"]`)
+        ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      const bar = tabsRef.current;
+      if (!bar) return;
+      const top = bar.getBoundingClientRect().top;
+      if (force || top < 70) {
+        window.scrollTo({ top: window.scrollY + top - 72, behavior: 'smooth' });
+      }
+    });
+  };
+
+  // فتح الرابط مع #gallery مثلاً ينقل المستخدم مباشرة إلى القسم
+  useEffect(() => {
+    if (window.location.hash && (TAB_IDS as string[]).includes(window.location.hash.slice(1))) {
+      setTimeout(() => {
+        const bar = tabsRef.current;
+        if (bar) window.scrollTo({ top: window.scrollY + bar.getBoundingClientRect().top - 72 });
+      }, 150);
+    }
+  }, []);
 
   const filteredParticipants = useMemo(() => {
     if (!event?.participants) return [];
@@ -219,6 +266,19 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
         ? tr('الفعالية جارية الآن', 'Happening now')
         : tr('انتهت الفعالية', 'Event ended');
 
+  const TABS: { id: TabId; icon: typeof Info; label: string; hint: string; count?: number }[] = [
+    { id: 'overview', icon: Info, label: tr('نظرة عامة', 'Overview'), hint: tr('تعريف بالفعالية وأبرز ما ينتظرك فيها', 'What the event is about and its highlights') },
+    { id: 'schedule', icon: CalendarDays, label: t(language, 'schedule'), hint: tr('جدول كل يوم بالتفصيل: الوقت والنشاط والمكان', 'Day-by-day programme: time, activity and place') },
+    { id: 'participants', icon: Store, label: tr('العارضون', 'Exhibitors'), hint: tr('الجهات المشاركة وأرقام أجنحتها، ابحث عن جناح محدد', 'Participating organisations and their booths. Search for a specific booth'), count: event.participants?.length },
+    { id: 'gallery', icon: Images, label: tr('الصور', 'Photos'), hint: tr('صور المعرض وصور الزوار، ويمكنك إضافة صورتك', 'Event and visitor photos. You can add your own'), count: event.gallery?.length },
+    { id: 'info', icon: CircleHelp, label: tr('معلومات', 'Info & FAQ'), hint: tr('ساعات العمل والتذاكر والمواقف وأسئلة شائعة', 'Opening hours, tickets, parking and FAQ') },
+  ];
+  const activeIndex = TABS.findIndex((x) => x.id === activeTab);
+  const prevTab = activeIndex > 0 ? TABS[activeIndex - 1] : null;
+  const nextTab = activeIndex < TABS.length - 1 ? TABS[activeIndex + 1] : null;
+  const PrevIcon = isAr ? ChevronRight : ChevronLeft;
+  const NextIcon = isAr ? ChevronLeft : ChevronRight;
+
   const handleBookmark = () => {
     setIsBookmarked(!isBookmarked);
     toast.success(isBookmarked ? t(language, 'bookmarkRemoved') : t(language, 'eventBookmarked'));
@@ -278,6 +338,19 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
               <span className="flex items-center gap-2"><MapPin className="w-4 h-4" />{event.venue}، {event.location}</span>
               {info && <span className="flex items-center gap-2"><Clock className="w-4 h-4" />{isAr ? info.hoursAr : info.hours}</span>}
             </div>
+            <div className="flex flex-wrap gap-2 mt-5">
+              {TABS.filter((x) => x.id !== 'overview' && x.id !== 'info').map((x) => (
+                <button
+                  key={x.id}
+                  onClick={() => changeTab(x.id, true)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-sm text-white backdrop-blur hover:bg-white/25 transition-colors"
+                >
+                  <x.icon className="w-4 h-4" />
+                  {x.label}
+                  {x.count !== undefined && <span className="rounded-full bg-white/25 px-1.5 text-xs">{x.count}</span>}
+                </button>
+              ))}
+            </div>
           </motion.div>
         </div>
       </section>
@@ -300,17 +373,46 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-2">
-            <Tabs defaultValue="overview" className="w-full" dir={direction}>
-              <TabsList className="grid w-full grid-cols-5 gap-1 h-auto">
-                <TabsTrigger value="overview" className="text-xs sm:text-sm px-1 py-2">{tr('نظرة عامة', 'Overview')}</TabsTrigger>
-                <TabsTrigger value="schedule" className="text-xs sm:text-sm px-1 py-2">{t(language, 'schedule')}</TabsTrigger>
-                <TabsTrigger value="participants" className="text-xs sm:text-sm px-1 py-2">{tr('العارضون', 'Exhibitors')}</TabsTrigger>
-                <TabsTrigger value="gallery" className="text-xs sm:text-sm px-1 py-2">{tr('الصور', 'Photos')}</TabsTrigger>
-                <TabsTrigger value="info" className="text-xs sm:text-sm px-1 py-2">{tr('معلومات', 'Info & FAQ')}</TabsTrigger>
-              </TabsList>
+            <Tabs value={activeTab} onValueChange={(v) => changeTab(v as TabId)} className="w-full gap-0" dir={direction}>
+              {/* شريط الأقسام: ثابت أعلى الصفحة أثناء التمرير، بأيقونات وعدّادات */}
+              <div
+                ref={tabsRef}
+                className="sticky top-14 sm:top-16 z-40 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 bg-background/95 backdrop-blur border-b"
+              >
+                <div className="relative">
+                  <TabsList className="flex flex-nowrap justify-start overflow-x-auto bg-transparent p-0 min-h-0 gap-1 sm:gap-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {TABS.map((x) => (
+                      <TabsTrigger
+                        key={x.id}
+                        value={x.id}
+                        data-tab={x.id}
+                        className="group flex-none sm:flex-1 h-auto flex-col sm:flex-row min-w-[78px] sm:min-w-0 gap-1 sm:gap-2 rounded-xl px-3 py-2 text-xs sm:text-sm border border-transparent hover:bg-secondary hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:border-primary data-[state=active]:shadow-md"
+                      >
+                        <x.icon className="w-5 h-5 sm:w-4 sm:h-4" />
+                        <span>{x.label}</span>
+                        {x.count !== undefined && (
+                          <span className="rounded-full bg-primary/10 px-1.5 text-[10px] sm:text-xs text-primary group-data-[state=active]:bg-white/25 group-data-[state=active]:text-white">
+                            {x.count}
+                          </span>
+                        )}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                  {/* تلميح بوجود المزيد من الأقسام عند التمرير أفقياً على الجوال */}
+                  <div className="pointer-events-none absolute inset-y-0 end-0 w-8 sm:hidden ltr:bg-gradient-to-l rtl:bg-gradient-to-r from-background to-transparent" />
+                </div>
+              </div>
+
+              <p className="mt-4 mb-2 flex items-center gap-2 text-sm text-muted-foreground">
+                {(() => {
+                  const Active = TABS[activeIndex].icon;
+                  return <Active className="w-4 h-4 text-primary flex-shrink-0" />;
+                })()}
+                {TABS[activeIndex].hint}
+              </p>
 
               {/* نظرة عامة */}
-              <TabsContent value="overview" className="space-y-6 mt-6">
+              <TabsContent value="overview" className="space-y-6 mt-2">
                 <Card>
                   <CardHeader>
                     <CardTitle>{tr('عن الفعالية', 'About the event')}</CardTitle>
@@ -395,7 +497,7 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
               </TabsContent>
 
               {/* البرنامج */}
-              <TabsContent value="schedule" className="mt-6">
+              <TabsContent value="schedule" className="mt-2">
                 <Card>
                   <CardContent className="pt-6">
                     {event.scheduleDays && event.scheduleDays.length > 0 ? (
@@ -450,7 +552,7 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
               </TabsContent>
 
               {/* العارضون */}
-              <TabsContent value="participants" className="mt-6">
+              <TabsContent value="participants" className="mt-2">
                 <Card>
                   <CardContent className="pt-6">
                     {event.participants && event.participants.length > 0 ? (
@@ -515,7 +617,7 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
               </TabsContent>
 
               {/* الصور */}
-              <TabsContent value="gallery" className="mt-6">
+              <TabsContent value="gallery" className="mt-2">
                 <Card>
                   <CardContent className="pt-6">
                     <VisitorGallery
@@ -529,7 +631,7 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
               </TabsContent>
 
               {/* معلومات + أسئلة شائعة */}
-              <TabsContent value="info" className="space-y-6 mt-6">
+              <TabsContent value="info" className="space-y-6 mt-2">
                 {info && (
                   <Card>
                     <CardHeader>
@@ -579,6 +681,26 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
                   <p className="text-center text-muted-foreground py-8">{tr('ستُضاف المعلومات قريباً', 'Information will be added soon')}</p>
                 )}
               </TabsContent>
+
+              {/* التنقل بين الأقسام */}
+              <nav className="flex items-center justify-between gap-3 pt-6 mt-8 border-t" aria-label={tr('التنقل بين الأقسام', 'Section navigation')}>
+                {prevTab ? (
+                  <Button variant="outline" onClick={() => changeTab(prevTab.id, true)} className="gap-2">
+                    <PrevIcon className="w-4 h-4" />
+                    <span className="text-muted-foreground hidden sm:inline">{tr('السابق:', 'Previous:')}</span>
+                    {prevTab.label}
+                  </Button>
+                ) : (
+                  <span />
+                )}
+                {nextTab && (
+                  <Button onClick={() => changeTab(nextTab.id, true)} className="gap-2 bg-primary hover:bg-primary/90">
+                    <span className="opacity-80 hidden sm:inline">{tr('التالي:', 'Next:')}</span>
+                    {nextTab.label}
+                    <NextIcon className="w-4 h-4" />
+                  </Button>
+                )}
+              </nav>
             </Tabs>
           </div>
 
