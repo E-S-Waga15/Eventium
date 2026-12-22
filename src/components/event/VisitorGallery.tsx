@@ -183,7 +183,7 @@ export function VisitorGallery({ eventId, images, language, defaultAuthor = '' }
 
       {/* نافذة تأكيد الرفع */}
       <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
-        <DialogContent className="max-w-[calc(100%-20px)] sm:max-w-md p-4 sm:p-6" dir={isAr ? 'rtl' : 'ltr'}>
+        <DialogContent className="max-w-[calc(100%-20px)] sm:max-w-md p-4 sm:p-6" onOpenAutoFocus={(e) => e.preventDefault()} dir={isAr ? 'rtl' : 'ltr'}>
           <DialogHeader>
             <DialogTitle>{isAr ? 'إضافة صورتك' : 'Add your photo'}</DialogTitle>
             <DialogDescription>

@@ -73,7 +73,8 @@ export function ShareDialog({ open, onOpenChange, language, eventTitle, eventDat
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[calc(100%-20px)] sm:max-w-lg p-4 sm:p-6 max-h-[92vh] overflow-y-auto" dir={isAr ? 'rtl' : 'ltr'}>
+      <DialogContent className="max-w-[calc(100%-20px)] sm:max-w-lg p-4 sm:p-6 max-h-[92vh] overflow-y-auto"
+        onOpenAutoFocus={(e) => e.preventDefault()} dir={isAr ? 'rtl' : 'ltr'}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Share2 className="w-5 h-5 text-primary" />

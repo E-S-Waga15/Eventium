@@ -177,7 +177,8 @@ export function RegistrationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[calc(100%-20px)] sm:max-w-lg p-4 sm:p-6 max-h-[92vh] overflow-y-auto" dir={isAr ? 'rtl' : 'ltr'}>
+      <DialogContent className="max-w-[calc(100%-20px)] sm:max-w-lg p-4 sm:p-6 max-h-[92vh] overflow-y-auto"
+        onOpenAutoFocus={(e) => e.preventDefault()} dir={isAr ? 'rtl' : 'ltr'}>
         {ticket ? (
           <>
             <DialogHeader>
