@@ -857,7 +857,7 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
       <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-6 z-40 flex justify-center px-[10px]">
         <button
           onClick={() => setIsRegisterDialogOpen(true)}
-          className="pointer-events-auto group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-xl shadow-primary/40 ring-2 ring-white/70 transition-all hover:-translate-y-0.5 hover:shadow-primary/60 active:translate-y-0 focus:outline-none focus-visible:ring-primary/50"
+          className="pointer-events-auto group inline-flex min-w-[210px] sm:min-w-[240px] items-center justify-center gap-2 rounded-full bg-primary px-8 py-3 text-sm font-semibold text-white shadow-xl shadow-primary/40 ring-2 ring-white/70 transition-all hover:-translate-y-0.5 hover:shadow-primary/60 active:translate-y-0 focus:outline-none focus-visible:ring-primary/50"
         >
           {ticket ? tr('عرض بطاقتي', 'View my badge') : t(language, 'registerNow')}
           <FwdArrow className={`h-4 w-4 transition-transform ${isAr ? 'group-hover:-translate-x-0.5' : 'group-hover:translate-x-0.5'}`} />
