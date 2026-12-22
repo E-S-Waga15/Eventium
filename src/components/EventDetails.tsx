@@ -23,6 +23,7 @@ import {
   Shirt,
   Timer,
   BadgeCheck,
+  Globe,
   Info,
   CalendarDays,
   Store,
@@ -32,7 +33,6 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { Navbar } from './Navbar';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
 import { Input } from './ui/input';
@@ -96,9 +96,7 @@ export function EventDetails({
   language,
   onToggleLanguage,
   onNavigateHome,
-  onNavigateToVisitor,
   userProfile,
-  onLogout,
 }: EventDetailsProps) {
   const isAr = language === 'ar';
   const tr = (ar: string, en: string) => (isAr ? ar : en);
@@ -141,11 +139,12 @@ export function EventDetails({
       document
         .querySelector(`[data-tab="${id}"]`)
         ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-      const bar = tabsRef.current;
-      if (!bar) return;
-      const top = bar.getBoundingClientRect().top;
-      if (force || top < 70) {
-        window.scrollTo({ top: window.scrollY + top - 72, behavior: 'smooth' });
+      const section = tabsRef.current;
+      if (!section) return;
+      const top = section.getBoundingClientRect().top;
+      // نعود لبداية الأقسام إذا نزل المستخدم عنها (أو طُلب الانتقال صراحة)
+      if (force || top < -4) {
+        window.scrollTo({ top: window.scrollY + top - 12, behavior: 'smooth' });
       }
     });
   };
@@ -154,8 +153,8 @@ export function EventDetails({
   useEffect(() => {
     if (window.location.hash && (TAB_IDS as string[]).includes(window.location.hash.slice(1))) {
       setTimeout(() => {
-        const bar = tabsRef.current;
-        if (bar) window.scrollTo({ top: window.scrollY + bar.getBoundingClientRect().top - 72 });
+        const section = tabsRef.current;
+        if (section) window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - 12 });
       }, 150);
     }
   }, []);
@@ -297,30 +296,35 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
 
   return (
     <div className="min-h-screen bg-background" dir={direction}>
-      <Navbar
-        language={language}
-        onToggleLanguage={onToggleLanguage}
-        onNavigateHome={onNavigateHome}
-        onNavigateToEvents={onNavigateHome}
-        onNavigateToAdmin={onNavigateHome}
-        onNavigateToAbout={onNavigateHome}
-        onNavigateToVisitor={onNavigateToVisitor}
-        userProfile={userProfile}
-        onLogout={onLogout}
-      />
-
       {/* Hero Section */}
       <section
-        className="relative min-h-[420px] bg-cover bg-center"
+        className="relative min-h-[460px] bg-cover bg-center"
         style={{ backgroundImage: `url(${event.image})` }}
       >
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/30" />
-        <div className="relative container mx-auto px-4 flex flex-col justify-end min-h-[420px] pb-10 pt-8">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}>
-            <Button variant="ghost" onClick={onNavigateHome} className="text-white hover:bg-white/10 mb-4">
+        <div className="absolute top-0 inset-x-0 z-10">
+          <div className="container mx-auto px-4 pt-4 flex items-center justify-between">
+            <Button
+              variant="ghost"
+              onClick={onNavigateHome}
+              className="rounded-full bg-black/30 text-white backdrop-blur hover:bg-black/50 hover:text-white"
+            >
               <ArrowLeft className={`w-4 h-4 ${isAr ? 'ml-2 rotate-180' : 'mr-2'}`} />
               {t(language, 'back')}
             </Button>
+            <Button
+              variant="ghost"
+              onClick={onToggleLanguage}
+              aria-label={tr('Switch to English', 'التبديل إلى العربية')}
+              className="rounded-full bg-black/30 text-white backdrop-blur hover:bg-black/50 hover:text-white"
+            >
+              <Globe className="w-4 h-4 mx-1.5" />
+              {isAr ? 'English' : 'العربية'}
+            </Button>
+          </div>
+        </div>
+        <div className="relative container mx-auto px-4 flex flex-col justify-end min-h-[460px] pb-10 pt-20">
+          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}>
             <div className="flex flex-wrap gap-2 mb-4">
               <Badge className="bg-accent text-accent-foreground">
                 {event.entryType === 'free' ? t(language, 'freeEntry') : event.entryType === 'paid' ? t(language, 'paidEntry') : t(language, 'privateEvent')}
@@ -333,10 +337,10 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
             </div>
             <h1 className="text-4xl md:text-5xl text-white mb-3">{title}</h1>
             <p className="text-lg md:text-xl text-white/90 max-w-3xl mb-5">{description}</p>
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-white/90 text-sm md:text-base">
-              <span className="flex items-center gap-2"><Calendar className="w-4 h-4" />{dates}</span>
-              <span className="flex items-center gap-2"><MapPin className="w-4 h-4" />{event.venue}، {event.location}</span>
-              {info && <span className="flex items-center gap-2"><Clock className="w-4 h-4" />{isAr ? info.hoursAr : info.hours}</span>}
+            <div className="flex flex-wrap gap-2 text-white text-sm">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur"><Calendar className="w-4 h-4" />{dates}</span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur"><MapPin className="w-4 h-4" />{event.venue}، {event.location}</span>
+              {info && <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur"><Clock className="w-4 h-4" />{isAr ? info.hoursAr : info.hours}</span>}
             </div>
             <div className="flex flex-wrap gap-2 mt-5">
               {TABS.filter((x) => x.id !== 'overview' && x.id !== 'info').map((x) => (
@@ -369,17 +373,15 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
         </section>
       )}
 
-      <div className="container mx-auto px-4 py-10">
+      <div className="container mx-auto px-4 pt-6 pb-32">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-2">
+            <div ref={tabsRef}>
             <Tabs value={activeTab} onValueChange={(v) => changeTab(v as TabId)} className="w-full gap-0" dir={direction}>
               {/* شريط الأقسام: ثابت أعلى الصفحة أثناء التمرير، بأيقونات وعدّادات */}
-              <div
-                ref={tabsRef}
-                className="sticky top-14 sm:top-16 z-40 -mx-4 px-4 sm:mx-0 sm:px-0 py-2 bg-background/95 backdrop-blur border-b"
-              >
-                <div className="relative">
+              <div className="sticky top-3 z-40">
+                <div className="relative rounded-2xl border border-black/5 bg-white/85 p-1.5 shadow-xl shadow-black/10 ring-1 ring-black/5 backdrop-blur-xl">
                   <TabsList className="flex flex-nowrap justify-start overflow-x-auto bg-transparent p-0 min-h-0 gap-1 sm:gap-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     {TABS.map((x) => (
                       <TabsTrigger
@@ -399,7 +401,7 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
                     ))}
                   </TabsList>
                   {/* تلميح بوجود المزيد من الأقسام عند التمرير أفقياً على الجوال */}
-                  <div className="pointer-events-none absolute inset-y-0 end-0 w-8 sm:hidden ltr:bg-gradient-to-l rtl:bg-gradient-to-r from-background to-transparent" />
+                  <div className="pointer-events-none absolute inset-y-1.5 end-1.5 w-8 rounded-e-xl sm:hidden ltr:bg-gradient-to-l rtl:bg-gradient-to-r from-white to-transparent" />
                 </div>
               </div>
 
@@ -702,6 +704,7 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
                 )}
               </nav>
             </Tabs>
+            </div>
           </div>
 
           {/* Sidebar */}
@@ -723,19 +726,19 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
                         <BadgeCheck className="w-4 h-4 flex-shrink-0" />
                         <span className="truncate">{tr(`أنت مسجّل: ${ticket.fullName}`, `Registered: ${ticket.fullName}`)}</span>
                       </div>
-                      <Button onClick={() => setIsRegisterDialogOpen(true)} size="lg" className="w-full bg-primary hover:bg-primary/90">
+                      <Button onClick={() => setIsRegisterDialogOpen(true)} size="lg" className="w-full rounded-full bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25">
                         <Ticket className={`w-5 h-5 ${isAr ? 'ml-2' : 'mr-2'}`} />
                         {tr('عرض بطاقتي', 'View my badge')}
                       </Button>
                     </>
                   ) : (
-                    <Button onClick={() => setIsRegisterDialogOpen(true)} size="lg" className="w-full bg-primary hover:bg-primary/90">
+                    <Button onClick={() => setIsRegisterDialogOpen(true)} size="lg" className="w-full rounded-full bg-primary hover:bg-primary/90 shadow-lg shadow-primary/25">
                       <CheckCircle2 className={`w-5 h-5 ${isAr ? 'ml-2' : 'mr-2'}`} />
                       {t(language, 'registerNow')}
                     </Button>
                   )}
 
-                  <Button onClick={handleAddToCalendar} variant="outline" size="lg" className="w-full">
+                  <Button onClick={handleAddToCalendar} variant="outline" size="lg" className="w-full rounded-full">
                     <Calendar className={`w-5 h-5 ${isAr ? 'ml-2' : 'mr-2'}`} />
                     {t(language, 'addToCalendar')}
                   </Button>
@@ -856,6 +859,30 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
             </motion.div>
           </div>
         </div>
+      </div>
+
+      {/* زر التسجيل العائم */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-6 z-40 flex justify-center px-[10px]">
+        <button
+          onClick={() => setIsRegisterDialogOpen(true)}
+          className="pointer-events-auto group flex items-center gap-3 rounded-full bg-primary py-2.5 ps-3 pe-6 text-white shadow-2xl shadow-primary/40 ring-4 ring-white/70 transition-all hover:-translate-y-0.5 hover:shadow-primary/60 active:translate-y-0 focus:outline-none focus-visible:ring-primary/50"
+        >
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/20 transition-transform group-hover:scale-110">
+            {ticket ? <BadgeCheck className="h-6 w-6" /> : <CheckCircle2 className="h-6 w-6" />}
+          </span>
+          <span className="flex flex-col items-start leading-tight">
+            <span className="text-base font-semibold">
+              {ticket ? tr('عرض بطاقتي', 'View my badge') : t(language, 'registerNow')}
+            </span>
+            <span className="text-xs text-white/80">
+              {ticket
+                ? tr('بطاقة الدخول مع رمز QR', 'Entry badge with QR code')
+                : event.entryType === 'free'
+                  ? tr(`الدخول مجاني · ${dates}`, `Free entry · ${dates}`)
+                  : dates}
+            </span>
+          </span>
+        </button>
       </div>
 
       <RegistrationDialog

@@ -183,7 +183,7 @@ export function VisitorGallery({ eventId, images, language, defaultAuthor = '' }
 
       {/* نافذة تأكيد الرفع */}
       <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
-        <DialogContent className="max-w-md" dir={isAr ? 'rtl' : 'ltr'}>
+        <DialogContent className="max-w-[calc(100%-20px)] sm:max-w-md p-4 sm:p-6" dir={isAr ? 'rtl' : 'ltr'}>
           <DialogHeader>
             <DialogTitle>{isAr ? 'إضافة صورتك' : 'Add your photo'}</DialogTitle>
             <DialogDescription>
@@ -215,7 +215,7 @@ export function VisitorGallery({ eventId, images, language, defaultAuthor = '' }
 
       {/* عارض الصور */}
       <Dialog open={lightbox !== null} onOpenChange={(o) => !o && setLightbox(null)}>
-        <DialogContent className="max-w-4xl p-2 sm:p-4 bg-black border-0 text-white" dir="ltr">
+        <DialogContent className="max-w-[calc(100%-20px)] sm:max-w-4xl p-2 sm:p-4 bg-black border-0 text-white" dir="ltr">
           <DialogHeader className="sr-only">
             <DialogTitle>{isAr ? 'عارض الصور' : 'Photo viewer'}</DialogTitle>
             <DialogDescription>{isAr ? 'تصفح صور الفعالية' : 'Browse event photos'}</DialogDescription>

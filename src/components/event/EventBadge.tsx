@@ -210,11 +210,11 @@ export function EventBadge({ data, language, showActions = false }: EventBadgePr
 
       {showActions && (
         <div className="flex gap-2 flex-wrap justify-center print:hidden">
-          <Button onClick={downloadPng} className="bg-primary hover:bg-primary/90">
+          <Button onClick={downloadPng} className="bg-primary hover:bg-primary/90 rounded-full">
             <Download className={`w-4 h-4 ${isAr ? 'ml-2' : 'mr-2'}`} />
             {isAr ? 'تحميل البطاقة' : 'Download badge'}
           </Button>
-          <Button variant="outline" onClick={() => window.print()}>
+          <Button variant="outline" onClick={() => window.print()} className="rounded-full">
             <Printer className={`w-4 h-4 ${isAr ? 'ml-2' : 'mr-2'}`} />
             {isAr ? 'طباعة' : 'Print'}
           </Button>

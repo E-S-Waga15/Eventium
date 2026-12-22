@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Calendar } from 'lucide-react';
+import { CheckCircle2, Calendar, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Dialog,
@@ -169,7 +169,7 @@ export function RegistrationDialog({
         autoComplete={extra?.autoComplete}
         dir={extra?.ltr ? 'ltr' : undefined}
         aria-invalid={!!errors[id]}
-        className={errors[id] ? 'border-destructive' : ''}
+        className={`h-11 rounded-xl ${errors[id] ? 'border-destructive' : ''}`}
       />
       {errors[id] && <p className="text-xs text-destructive mt-1">{errors[id]}</p>}
     </div>
@@ -177,7 +177,7 @@ export function RegistrationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[92vh] overflow-y-auto" dir={isAr ? 'rtl' : 'ltr'}>
+      <DialogContent className="max-w-[calc(100%-20px)] sm:max-w-lg p-4 sm:p-6 max-h-[92vh] overflow-y-auto" dir={isAr ? 'rtl' : 'ltr'}>
         {ticket ? (
           <>
             <DialogHeader>
@@ -195,11 +195,11 @@ export function RegistrationDialog({
             <EventBadge data={badge(ticket)} language={language} showActions />
 
             <div className="flex flex-col sm:flex-row gap-2 justify-center print:hidden">
-              <Button variant="outline" onClick={onAddToCalendar}>
+              <Button variant="outline" onClick={onAddToCalendar} className="rounded-full">
                 <Calendar className={`w-4 h-4 ${isAr ? 'ml-2' : 'mr-2'}`} />
                 {isAr ? 'أضف إلى التقويم' : 'Add to calendar'}
               </Button>
-              <Button variant="ghost" onClick={registerAnother}>
+              <Button variant="ghost" onClick={registerAnother} className="rounded-full">
                 {isAr ? 'تسجيل شخص آخر' : 'Register someone else'}
               </Button>
             </div>
@@ -220,6 +220,17 @@ export function RegistrationDialog({
               </DialogDescription>
             </DialogHeader>
 
+            <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1">
+                <Calendar className="w-3.5 h-3.5 text-primary" />
+                {eventDates}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1">
+                <MapPin className="w-3.5 h-3.5 text-primary" />
+                {venue}
+              </span>
+            </div>
+
             <div className="space-y-4">
               {field('fullName', isAr ? 'الاسم الكامل' : 'Full name', isAr ? 'مثال: إسماعيل أحمد' : 'e.g. Ismail Ahmad', { autoComplete: 'name' })}
               {field('jobTitle', isAr ? 'المسمى الوظيفي' : 'Job title', isAr ? 'مثال: CEO and Founder' : 'e.g. CEO and Founder')}
@@ -227,18 +238,18 @@ export function RegistrationDialog({
               {field('phone', isAr ? 'رقم الهاتف' : 'Phone number', '+963 9XX XXX XXX', { type: 'tel', ltr: true, autoComplete: 'tel' })}
             </div>
 
-            <div className="rounded-xl bg-secondary/40 border p-4">
+            <div className="rounded-2xl bg-secondary/40 border p-3 sm:p-4">
               <p className="text-sm text-muted-foreground text-center mb-3">
                 {isAr ? 'معاينة بطاقتك' : 'Your badge preview'}
               </p>
               <EventBadge data={badge({ fullName: form.fullName, jobTitle: form.jobTitle, ticketId: previewId })} language={language} />
             </div>
 
-            <div className="flex gap-2 justify-end">
-              <Button variant="outline" onClick={() => onOpenChange(false)}>
+            <div className="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
+              <Button variant="outline" onClick={() => onOpenChange(false)} className="rounded-full h-11 px-6">
                 {isAr ? 'إلغاء' : 'Cancel'}
               </Button>
-              <Button onClick={submit} className="bg-primary hover:bg-primary/90">
+              <Button onClick={submit} className="bg-primary hover:bg-primary/90 rounded-full h-11 px-8 shadow-lg shadow-primary/30">
                 <CheckCircle2 className={`w-4 h-4 ${isAr ? 'ml-2' : 'mr-2'}`} />
                 {isAr ? 'تأكيد التسجيل' : 'Confirm registration'}
               </Button>
