@@ -306,20 +306,23 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
           <div className="container mx-auto px-4 pt-4 flex items-center justify-between">
             <Button
               variant="ghost"
+              size="icon"
               onClick={onNavigateHome}
-              className="rounded-full bg-black/30 text-white backdrop-blur hover:bg-black/50 hover:text-white"
+              aria-label={t(language, 'back')}
+              title={t(language, 'back')}
+              className="h-9 w-9 rounded-full bg-black/30 text-white backdrop-blur hover:bg-black/50 hover:text-white"
             >
-              <ArrowLeft className={`w-4 h-4 ${isAr ? 'ml-2 rotate-180' : 'mr-2'}`} />
-              {t(language, 'back')}
+              <ArrowLeft className={`w-4 h-4 ${isAr ? 'rotate-180' : ''}`} />
             </Button>
             <Button
               variant="ghost"
+              size="icon"
               onClick={onToggleLanguage}
               aria-label={tr('Switch to English', 'التبديل إلى العربية')}
-              className="rounded-full bg-black/30 text-white backdrop-blur hover:bg-black/50 hover:text-white"
+              title={tr('English', 'العربية')}
+              className="h-9 w-9 rounded-full bg-black/30 text-white backdrop-blur hover:bg-black/50 hover:text-white"
             >
-              <Globe className="w-4 h-4 mx-1.5" />
-              {isAr ? 'English' : 'العربية'}
+              <Globe className="w-4 h-4" />
             </Button>
           </div>
         </div>
@@ -337,21 +340,21 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
             </div>
             <h1 className="text-4xl md:text-5xl text-white mb-3">{title}</h1>
             <p className="text-lg md:text-xl text-white/90 max-w-3xl mb-5">{description}</p>
-            <div className="flex flex-wrap gap-2 text-white text-sm">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur"><Calendar className="w-4 h-4" />{dates}</span>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur"><MapPin className="w-4 h-4" />{event.venue}، {event.location}</span>
-              {info && <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 backdrop-blur"><Clock className="w-4 h-4" />{isAr ? info.hoursAr : info.hours}</span>}
+            <div className="flex flex-wrap gap-1.5 text-white">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-xs backdrop-blur"><Calendar className="w-3.5 h-3.5" />{dates}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-xs backdrop-blur"><MapPin className="w-3.5 h-3.5" />{event.venue}، {event.location}</span>
+              {info && <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-xs backdrop-blur"><Clock className="w-3.5 h-3.5" />{(isAr ? info.hoursAr : info.hours).split(' (')[0]}</span>}
             </div>
-            <div className="flex flex-wrap gap-2 mt-5">
+            <div className="flex flex-wrap gap-1.5 mt-3">
               {TABS.filter((x) => x.id !== 'overview' && x.id !== 'info').map((x) => (
                 <button
                   key={x.id}
                   onClick={() => changeTab(x.id, true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-sm text-white backdrop-blur hover:bg-white/25 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-xs text-white backdrop-blur hover:bg-white/25 transition-colors"
                 >
-                  <x.icon className="w-4 h-4" />
+                  <x.icon className="w-3.5 h-3.5" />
                   {x.label}
-                  {x.count !== undefined && <span className="rounded-full bg-white/25 px-1.5 text-xs">{x.count}</span>}
+                  {x.count !== undefined && <span className="rounded-full bg-white/25 px-1.5 text-[10px]">{x.count}</span>}
                 </button>
               ))}
             </div>
@@ -800,19 +803,19 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
 
               {/* Event Location Map */}
               <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <MapPin className="w-5 h-5 text-primary" />
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-primary" />
                     {t(language, 'location')}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-3">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">{t(language, 'venue')}</p>
-                    <p className="font-medium">{event.venue}</p>
-                    <p className="text-sm text-muted-foreground mt-1">{event.location}</p>
+                    <p className="text-sm font-medium">{event.venue}</p>
+                    <p className="text-xs text-muted-foreground">{event.location}</p>
                   </div>
-                  <div className="w-full h-48 rounded-lg overflow-hidden border bg-secondary/30 relative">
+                  <div className="w-full h-32 rounded-lg overflow-hidden border bg-secondary/30 relative">
                     <div ref={mapRef} className="w-full h-full z-0" />
                     <style>{`
                       .leaflet-container {
