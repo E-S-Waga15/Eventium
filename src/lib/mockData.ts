@@ -345,8 +345,8 @@ export const mockEvents: Event[] = [
       '/events/flowers-exhibition/gallery-6.jpg',
     ],
     practicalInfo: {
-      hours: 'Daily 10:00 AM – 7:00 PM (last entry 6:00 PM)',
-      hoursAr: 'يومياً من 10:00 ص حتى 7:00 م (آخر دخول 6:00 م)',
+      hours: '8:00 AM – 12:00 PM',
+      hoursAr: '8:00 ص – 12:00 م',
       ticket: 'Free entry. Registration is required to receive your visitor badge and QR code.',
       ticketAr: 'الدخول مجاني. التسجيل مطلوب للحصول على بطاقة الزائر ورمز QR.',
       parking: 'Free parking at the fairground, with shuttle service from the main gate.',

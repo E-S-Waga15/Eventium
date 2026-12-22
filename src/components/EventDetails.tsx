@@ -8,6 +8,7 @@ import {
   ExternalLink,
   Building2,
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   Clock,
   Ticket,
@@ -277,6 +278,7 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
   const nextTab = activeIndex < TABS.length - 1 ? TABS[activeIndex + 1] : null;
   const PrevIcon = isAr ? ChevronRight : ChevronLeft;
   const NextIcon = isAr ? ChevronLeft : ChevronRight;
+  const FwdArrow = isAr ? ArrowLeft : ArrowRight;
 
   const handleBookmark = () => {
     setIsBookmarked(!isBookmarked);
@@ -343,20 +345,7 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
             <div className="flex flex-wrap gap-1.5 text-white">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-xs backdrop-blur"><Calendar className="w-3.5 h-3.5" />{dates}</span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-xs backdrop-blur"><MapPin className="w-3.5 h-3.5" />{event.venue}، {event.location}</span>
-              {info && <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-xs backdrop-blur"><Clock className="w-3.5 h-3.5" />{(isAr ? info.hoursAr : info.hours).split(' (')[0]}</span>}
-            </div>
-            <div className="flex flex-wrap gap-1.5 mt-3">
-              {TABS.filter((x) => x.id !== 'overview' && x.id !== 'info').map((x) => (
-                <button
-                  key={x.id}
-                  onClick={() => changeTab(x.id, true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-xs text-white backdrop-blur hover:bg-white/25 transition-colors"
-                >
-                  <x.icon className="w-3.5 h-3.5" />
-                  {x.label}
-                  {x.count !== undefined && <span className="rounded-full bg-white/25 px-1.5 text-[10px]">{x.count}</span>}
-                </button>
-              ))}
+              {info && <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-xs backdrop-blur"><Clock className="w-3.5 h-3.5" />{isAr ? info.hoursAr : info.hours}</span>}
             </div>
           </motion.div>
         </div>
@@ -868,23 +857,10 @@ if (location.includes('Damascus')) return [33.4299, 36.3916];
       <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] sm:bottom-6 z-40 flex justify-center px-[10px]">
         <button
           onClick={() => setIsRegisterDialogOpen(true)}
-          className="pointer-events-auto group flex items-center gap-3 rounded-full bg-primary py-2.5 ps-3 pe-6 text-white shadow-2xl shadow-primary/40 ring-4 ring-white/70 transition-all hover:-translate-y-0.5 hover:shadow-primary/60 active:translate-y-0 focus:outline-none focus-visible:ring-primary/50"
+          className="pointer-events-auto group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-xl shadow-primary/40 ring-2 ring-white/70 transition-all hover:-translate-y-0.5 hover:shadow-primary/60 active:translate-y-0 focus:outline-none focus-visible:ring-primary/50"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/20 transition-transform group-hover:scale-110">
-            {ticket ? <BadgeCheck className="h-6 w-6" /> : <CheckCircle2 className="h-6 w-6" />}
-          </span>
-          <span className="flex flex-col items-start leading-tight">
-            <span className="text-base font-semibold">
-              {ticket ? tr('عرض بطاقتي', 'View my badge') : t(language, 'registerNow')}
-            </span>
-            <span className="text-xs text-white/80">
-              {ticket
-                ? tr('بطاقة الدخول مع رمز QR', 'Entry badge with QR code')
-                : event.entryType === 'free'
-                  ? tr(`الدخول مجاني · ${dates}`, `Free entry · ${dates}`)
-                  : dates}
-            </span>
-          </span>
+          {ticket ? tr('عرض بطاقتي', 'View my badge') : t(language, 'registerNow')}
+          <FwdArrow className={`h-4 w-4 transition-transform ${isAr ? 'group-hover:-translate-x-0.5' : 'group-hover:translate-x-0.5'}`} />
         </button>
       </div>
 
